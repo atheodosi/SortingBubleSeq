@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Α.Ε.Π.Π. — Ταξινόμηση Φυσαλίδας & Γρήγορη Φυσαλίδα (§3.5)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & CUSTOM ANIMATIONS (Classroom Projector Ready)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --cell-bg: #ffffff;
+      --cell-border: #1e3a8a;
+      --bar-bg: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    body.dark-mode {
+      --bg-page: #090d16;
+      --bg-card: #131c2e;
+      --bg-subtle: #1a253b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-color: #334155;
+      --cell-bg: #1e293b;
+      --cell-border: #60a5fa;
+      --bar-bg: linear-gradient(90deg, #60a5fa 0%, #2563eb 100%);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Translucent Glowing Bubble Surrounding Vertical Adjacent Pair [j-1] (above) & [j] (below) */
+    .bubble-lens {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      border-radius: 16px;
+      pointer-events: none;
+      transition: top 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+      z-index: 15;
+    }
+
+    .bubble-comparing {
+      background: radial-gradient(circle at 20% 35%, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.08) 70%, rgba(217, 119, 6, 0.18) 100%);
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.32), inset 0 2px 8px rgba(255, 255, 255, 0.45);
+    }
+
+    .bubble-swapping {
+      background: radial-gradient(circle at 20% 35%, rgba(244, 63, 94, 0.26), rgba(225, 29, 72, 0.12) 70%, rgba(190, 18, 60, 0.22) 100%);
+      border: 2.5px solid #f43f5e;
+      box-shadow: 0 0 26px rgba(244, 63, 94, 0.45), inset 0 2px 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .bubble-ok {
+      background: radial-gradient(circle at 20% 35%, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.08) 70%, rgba(2, 132, 199, 0.16) 100%);
+      border: 2.5px solid #0ea5e9;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.28), inset 0 2px 8px rgba(255, 255, 255, 0.45);
+    }
+
+    /* 3D Floating Comparison Sphere for Selection Sort */
+    .compare-sphere-3d {
+      position: absolute;
+      right: 16px;
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      pointer-events: none;
+      background: radial-gradient(circle at 30% 26%, #93c5fd, #2563eb 55%, #1e3a8a 100%);
+      box-shadow:
+        -12px 14px 24px rgba(15, 23, 42, 0.45),
+        0 0 22px rgba(59, 130, 246, 0.65),
+        inset -5px -6px 12px rgba(0, 0, 0, 0.45),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.65);
+      transform: perspective(500px) translateZ(36px) scale(1.12);
+      transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease, transform 0.35s ease, opacity 0.25s ease;
+      z-index: 30;
+    }
+
+    .compare-sphere-3d.sphere-new-min {
+      background: radial-gradient(circle at 30% 26%, #fda4af, #e11d48 55%, #881337 100%);
+      box-shadow:
+        -14px 16px 28px rgba(15, 23, 42, 0.5),
+        0 0 26px rgba(244, 63, 94, 0.78),
+        inset -5px -6px 12px rgba(0, 0, 0, 0.45),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.7);
+      transform: perspective(500px) translateZ(48px) scale(1.22);
+    }
+
+    .compare-sphere-3d.sphere-swapping {
+      background: radial-gradient(circle at 30% 26%, #6ee7b7, #059669 55%, #064e3b 100%);
+      box-shadow:
+        -14px 16px 28px rgba(15, 23, 42, 0.5),
+        0 0 26px rgba(16, 185, 129, 0.78),
+        inset -5px -6px 12px rgba(0, 0, 0, 0.4),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.7);
+      transform: perspective(500px) translateZ(48px) scale(1.22);
+    }
+
+    /* Vertical Row Cell & Horizontal Value Bar */
+    .array-row {
+      background-color: var(--cell-bg);
+      border: 2px solid var(--cell-border);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .array-row.row-comparing {
+      border-color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.14);
+      transform: translateX(4px);
+    }
+
+    .array-row.row-min {
+      border-color: #8b5cf6;
+      background-color: rgba(139, 92, 246, 0.16);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
+    }
+
+    .array-row.row-swapping {
+      border-color: #f43f5e;
+      background-color: rgba(244, 63, 94, 0.18);
+      transform: translateX(8px) scale(1.015);
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.28);
+    }
+
+    .array-row.row-sorted {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #059669;
+    }
+
+    body.dark-mode .array-row.row-sorted {
+      color: #34d399;
+    }
+
+    .value-bar {
+      background: var(--bar-bg);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .value-bar.bar-comparing {
+      background: linear-gradient(90deg, #fbbf24 0%, #d97706 100%);
+    }
+
+    .value-bar.bar-min {
+      background: linear-gradient(90deg, #a78bfa 0%, #7c3aed 100%);
+    }
+
+    .value-bar.bar-swapping {
+      background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
+    }
+
+    .value-bar.bar-sorted {
+      background: linear-gradient(90deg, #34d399 0%, #059669 100%);
+    }
+
+    /* Pseudocode line highlighting */
+    .code-line {
+      padding: 3px 9px;
+      border-radius: 5px;
+      border-left: 3.5px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      white-space: pre;
+    }
+
+    .code-line.active-line {
+      background-color: rgba(56, 189, 248, 0.2);
+      border-left-color: #38bdf8;
+    }
+
+    .code-line.active-swap {
+      background-color: rgba(244, 63, 94, 0.24);
+      border-left-color: #f43f5e;
+    }
+
+    .code-line.active-done {
+      background-color: rgba(16, 185, 129, 0.24);
+      border-left-color: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2.5 sm:p-4">
+
+  <div class="max-w-7xl w-full mx-auto flex flex-col gap-3">
+
+    <!-- COMPACT TOP HEADER BAR -->
+    <header style="background-color: var(--bg-card); border-color: var(--border-color);" class="border rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <span class="bg-gradient-to-r from-blue-800 to-teal-700 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg tracking-wide">
+          Α.Ε.Π.Π. • §3.5
+        </span>
+        <div>
+          <h1 id="main-title" class="text-base sm:text-lg font-extrabold tracking-tight">Οπτικοποίηση Αλγορίθμων Ταξινόμησης (§3.5)</h1>
+          <p id="main-subtitle" style="color: var(--text-muted);" class="text-xs font-medium">
+            Κατακόρυφη διάταξη [1..10] • Φυσαλίδα, Γρήγορη Φυσαλίδα &amp; Ταξινόμηση με Επιλογή
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Algorithm Variant Tabs -->
+        <div style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border rounded-xl p-1 flex items-center flex-wrap gap-1 text-xs font-semibold">
+          <button id="tab-classic" type="button" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white transition">
+            🫧 Κλασική Φυσαλίδα
+          </button>
+          <button id="tab-fast" type="button" style="color: var(--text-muted);" class="px-3 py-1.5 rounded-lg transition hover:text-blue-600">
+            ⚡ Γρήγορη Φυσαλίδα
+          </button>
+          <button id="tab-selection" type="button" style="color: var(--text-muted);" class="px-3 py-1.5 rounded-lg transition hover:text-blue-600">
+            🎯 Ταξινόμηση με Επιλογή
+          </button>
+        </div>
+
+        <!-- Ascending / Descending Order Toggle -->
+        <button id="btn-order" type="button" title="Εναλλαγή Αύξουσας / Φθίνουσας ταξινόμησης" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border rounded-xl px-3 py-1.5 text-xs font-extrabold text-teal-700 dark:text-teal-300 flex items-center gap-1.5 hover:border-teal-500 transition">
+          <span id="order-icon">⬆</span>
+          <span id="order-label">Αύξουσα (Μικρό→Μεγάλο)</span>
+        </button>
+
+        <!-- Dark/Light Theme Button -->
+        <button id="btn-theme" type="button" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border rounded-xl px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 hover:border-blue-500 transition">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Σκούρο</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SINGLE-SCREEN TWO-COLUMN WORKSPACE -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+      <!-- LEFT COLUMN (5 cols): VERTICAL STACKED ARRAY & BARS -->
+      <section style="background-color: var(--bg-card); border-color: var(--border-color);" class="lg:col-span-5 border rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col justify-between gap-2.5">
+
+        <!-- Column Header & Direction Indicator -->
+        <div class="flex items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border-color);">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              Πίνακας[1..10]
+            </span>
+            <span id="badge-direction" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+              ⬆ Ανάδυση προς [1]
+            </span>
+          </div>
+          <span style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border px-2.5 py-1 rounded-lg text-xs font-bold">
+            <span id="pass-label-text">Σάρωση</span> (<span class="mono text-blue-600 dark:text-blue-400">i</span>): <span id="badge-pass" class="mono font-extrabold">1</span>/9
+          </span>
+        </div>
+
+        <!-- Vertical Arena (Indices 1 at top to 10 at bottom) -->
+        <div id="arena-container" class="relative py-2 px-2.5 select-none flex-1 flex flex-col justify-center">
+          <!-- Translucent Bubble Surrounding Vertical Pair [j-1] and [j] -->
+          <div id="bubble-lens" class="bubble-lens bubble-comparing opacity-0" style="top: 0; height: 0;">
+            <span id="bubble-tag" class="mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap">
+              Σύγκριση
+            </span>
+          </div>
+
+          <!-- 3D Floating Sphere Highlighting the Current Minimum (min) in Selection Sort -->
+          <div id="compare-sphere" class="compare-sphere-3d opacity-0" style="top: 0;">
+            <span id="sphere-idx-tag" class="mono text-[9px] uppercase tracking-wider opacity-90 leading-none">min [1]</span>
+            <span id="sphere-val-text" class="mono text-lg leading-tight">--</span>
+          </div>
+
+          <!-- 10 Vertical Rows -->
+          <div id="array-grid" class="flex flex-col gap-1.5 relative z-10">
+            <!-- Populated dynamically via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Preset Scenarios Bar -->
+        <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border-color);">
+          <button id="btn-nearly-sorted" type="button" title="Σχεδόν ταξινομημένος πίνακας" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="flex-1 border hover:border-teal-500 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-teal-700 dark:text-teal-400 transition text-center">
+            ✨ Σχεδόν ταξινομημένος
+          </button>
+          <button id="btn-reverse-sorted" type="button" title="Αντίστροφος πίνακας (χειρότερη περίπτωση)" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="flex-1 border hover:border-amber-500 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-amber-700 dark:text-amber-400 transition text-center">
+            📉 Αντίστροφος (Χειρότερη)
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (7 cols): CONTROLS, PSEUDOCODE & LIVE MEMORY -->
+      <section class="lg:col-span-7 flex flex-col gap-3 justify-between">
+
+        <!-- 1. Controls & Live Comparison Status -->
+        <div style="background-color: var(--bg-card); border-color: var(--border-color);" class="border rounded-2xl p-3.5 shadow-sm flex flex-col gap-2.5">
+          <!-- Live Comparison Banner -->
+          <div id="comparison-banner" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+            <span id="comparison-text">Πάτησε «Εκκίνηση» ή «Επόμενο Βήμα» για να ξεκινήσει η ταξινόμηση</span>
+          </div>
+
+          <!-- Buttons & Speed Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-generate" type="button" class="bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span>🎲</span>
+                <span>Νέος Πίνακας</span>
+              </button>
+
+              <button id="btn-play" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span id="play-icon">▶</span>
+                <span id="play-label">Εκκίνηση</span>
+              </button>
+
+              <button id="btn-step" type="button" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-blue-500 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1">
+                <span>⏭</span>
+                <span>Βήμα</span>
+              </button>
+
+              <button id="btn-reset" type="button" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-amber-500 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1">
+                <span>↺</span>
+                <span>Επαναφορά</span>
+              </button>
+            </div>
+
+            <!-- Speed Slider -->
+            <div class="flex items-center gap-1.5 text-xs font-bold">
+              <label for="speed-range" style="color: var(--text-muted);">Ταχύτητα:</label>
+              <input id="speed-range" type="range" min="1" max="3" value="2" class="w-20 accent-blue-700 cursor-pointer">
+              <span id="speed-label" class="w-16 text-blue-700 dark:text-blue-400">Κανονική</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Pseudocode in ΓΛΩΣΣΑ (§3.5) -->
+        <div style="background-color: #0f172a; border-color: #1e293b;" class="border rounded-2xl p-3.5 sm:p-4 text-slate-100 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Αλγόριθμος σε ΓΛΩΣΣΑ (§3.5)</span>
+            <span id="algo-mode-tag" class="text-[11px] font-semibold text-slate-400">Κλασική Φυσαλίδα (N-1 σαρώσεις)</span>
+          </div>
+
+          <div id="pseudocode-container" class="mono text-xs sm:text-[13px] leading-snug overflow-x-auto">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 3. Live Variable Watch & Pedagogical Explanation -->
+        <div style="background-color: var(--bg-card); border-color: var(--border-color);" class="border rounded-2xl p-3.5 shadow-sm flex flex-col gap-2.5">
+          <div class="grid grid-cols-4 gap-2">
+            <button id="toggle-var-i" type="button" title="Κλικ για εμφάνιση/απόκρυψη της τιμής του δείκτη i" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-blue-500 rounded-xl p-2 text-center cursor-pointer transition select-none">
+              <div style="color: var(--text-muted);" class="text-[11px] font-bold">Δείκτης <span class="mono">i</span></div>
+              <div id="var-i" class="mono text-lg font-extrabold hidden">2</div>
+              <div id="mask-var-i" class="mono text-sm font-bold text-slate-400 mt-0.5">👁</div>
+            </button>
+
+            <button id="toggle-var-j" type="button" title="Κλικ για εμφάνιση/απόκρυψη της τιμής του δείκτη j" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-blue-500 rounded-xl p-2 text-center cursor-pointer transition select-none">
+              <div style="color: var(--text-muted);" class="text-[11px] font-bold">Δείκτης <span class="mono">j</span></div>
+              <div id="var-j" class="mono text-lg font-extrabold text-blue-700 dark:text-blue-400 hidden">10</div>
+              <div id="mask-var-j" class="mono text-sm font-bold text-slate-400 mt-0.5">👁</div>
+            </button>
+
+            <button id="toggle-var-comps" type="button" title="Κλικ για εμφάνιση/απόκρυψη του πλήθους συγκρίσεων" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-teal-500 rounded-xl p-2 text-center cursor-pointer transition select-none">
+              <div style="color: var(--text-muted);" class="text-[11px] font-bold">Συγκρίσεις</div>
+              <div id="var-comps" class="mono text-lg font-extrabold text-teal-700 dark:text-teal-400 hidden">0</div>
+              <div id="mask-var-comps" class="mono text-sm font-bold text-slate-400 mt-0.5">👁</div>
+            </button>
+
+            <button id="toggle-var-swaps" type="button" title="Κλικ για εμφάνιση/απόκρυψη του πλήθους αντιμεταθέσεων" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border hover:border-rose-500 rounded-xl p-2 text-center cursor-pointer transition select-none">
+              <div style="color: var(--text-muted);" class="text-[11px] font-bold">Αντιμεταθέσεις</div>
+              <div id="var-swaps" class="mono text-lg font-extrabold text-rose-600 dark:text-rose-400 hidden">0</div>
+              <div id="mask-var-swaps" class="mono text-sm font-bold text-slate-400 mt-0.5">👁</div>
+            </button>
+
+            <div id="box-flag" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="hidden border rounded-xl px-3 py-1.5 col-span-4 flex items-center justify-between">
+              <span style="color: var(--text-muted);" class="text-xs font-bold">Σημαία <span class="mono">αντιμετάθεση</span> (στην τρέχουσα σάρωση):</span>
+              <span id="var-flag" class="mono text-sm font-extrabold text-amber-600 dark:text-amber-400">ΨΕΥΔΗΣ</span>
+            </div>
+
+            <div id="box-min" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="hidden border rounded-xl px-3 py-1.5 col-span-4 flex items-center justify-between">
+              <span id="label-extrema" style="color: var(--text-muted);" class="text-xs font-bold">Τρέχον Ελάχιστο (<span class="mono">min</span>) &amp; Θέση (<span class="mono">θέση_min</span>):</span>
+              <span id="var-min" class="mono text-sm font-extrabold text-purple-700 dark:text-purple-400">min = -- (θέση [--])</span>
+            </div>
+          </div>
+
+          <!-- Pedagogical Status Message Box -->
+          <div id="result-box" style="background-color: var(--bg-subtle); border-color: var(--border-color);" class="border-l-4 border-blue-700 rounded-xl px-3 py-2 text-xs leading-relaxed">
+            <div class="font-extrabold mb-0.5" id="result-title">Έτοιμο για ταξινόμηση</div>
+            <p id="result-desc" style="color: var(--text-muted);">
+              Η φυσαλίδα ξεκινά από το κάτω μέρος (j = 10) και ανεβαίνει προς τα πάνω (μέχρι i), ωθώντας το μικρότερο στοιχείο στην κορυφή.
+            </p>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       BUBBLE SORT, FAST BUBBLE SORT & SELECTION SORT ANIMATION CONTROLLER
+       ========================================================================== */
+    const ARRAY_SIZE = 10;
+
+    // Application State
+    let initialData = [];
+    let arrayData = [];
+    let sortMode = "CLASSIC"; // "CLASSIC" | "FAST" | "SELECTION"
+    let sortOrder = "ASC";    // "ASC" (Μικρό -> Μεγάλο) | "DESC" (Μεγάλο -> Μικρό)
+
+    // Execution State (1-based indexing matching ΓΛΩΣΣΑ)
+    let outerI = 2;              // Bubble: 2..10 | Selection: 1..9
+    let innerJ = ARRAY_SIZE;     // Bubble: 10..i | Selection: i+1..10
+    let swappedInPass = false;   // flag / αντιμετάθεση in current pass
+    let minVal = 0;              // Selection sort current min value
+    let minIdx = 1;              // Selection sort current θέση_min
+    let selSubPhase = "SCAN";    // Selection sort subphase: "SCAN" | "SWAP_END"
+    let comparisons = 0;
+    let swaps = 0;
+    let sortedUpTo = 0;          // indices 1..sortedUpTo are finalized
+    let phase = "INIT";          // INIT | COMPARING | STEP_DECIDED | FINISHED
+    let isPlaying = false;
+    let timerId = null;
+
+    // DOM References
+    const arrayGrid = document.getElementById("array-grid");
+    const bubbleLens = document.getElementById("bubble-lens");
+    const bubbleTag = document.getElementById("bubble-tag");
+    const compareSphere = document.getElementById("compare-sphere");
+    const sphereIdxTag = document.getElementById("sphere-idx-tag");
+    const sphereValText = document.getElementById("sphere-val-text");
+    const badgeDirection = document.getElementById("badge-direction");
+    const passLabelText = document.getElementById("pass-label-text");
+    const badgePass = document.getElementById("badge-pass");
+    const comparisonBanner = document.getElementById("comparison-banner");
+    const comparisonText = document.getElementById("comparison-text");
+
+    const varI = document.getElementById("var-i");
+    const varJ = document.getElementById("var-j");
+    const boxFlag = document.getElementById("box-flag");
+    const varFlag = document.getElementById("var-flag");
+    const boxMin = document.getElementById("box-min");
+    const labelExtrema = document.getElementById("label-extrema");
+    const varMin = document.getElementById("var-min");
+    const varComps = document.getElementById("var-comps");
+    const varSwaps = document.getElementById("var-swaps");
+
+    const resultBox = document.getElementById("result-box");
+    const resultTitle = document.getElementById("result-title");
+    const resultDesc = document.getElementById("result-desc");
+
+    const btnGenerate = document.getElementById("btn-generate");
+    const btnNearlySorted = document.getElementById("btn-nearly-sorted");
+    const btnReverseSorted = document.getElementById("btn-reverse-sorted");
+    const btnPlay = document.getElementById("btn-play");
+    const playIcon = document.getElementById("play-icon");
+    const playLabel = document.getElementById("play-label");
+    const btnStep = document.getElementById("btn-step");
+    const btnReset = document.getElementById("btn-reset");
+    const speedRange = document.getElementById("speed-range");
+    const speedLabel = document.getElementById("speed-label");
+
+    const tabClassic = document.getElementById("tab-classic");
+    const tabFast = document.getElementById("tab-fast");
+    const tabSelection = document.getElementById("tab-selection");
+    const btnOrder = document.getElementById("btn-order");
+    const orderIcon = document.getElementById("order-icon");
+    const orderLabel = document.getElementById("order-label");
+    const algoModeTag = document.getElementById("algo-mode-tag");
+    const pseudocodeContainer = document.getElementById("pseudocode-container");
+
+    /* --------------------------------------------------------------------------
+       1. PSEUDOCODE RENDERING (ΓΛΩΣΣΑ §3.5)
+       -------------------------------------------------------------------------- */
+    function renderPseudocode() {
+      const isAsc = sortOrder === "ASC";
+      const bubbleOp = isAsc ? "&gt;" : "&lt;";
+      const selOp = isAsc ? "&lt;" : "&gt;";
+      const extName = isAsc ? "min" : "max";
+      const extPosName = isAsc ? "θέση_min" : "θέση_max";
+      const orderText = isAsc ? "Αύξουσα" : "Φθίνουσα";
+
+      if (sortMode === "CLASSIC") {
+        algoModeTag.textContent = `Κλασική Φυσαλίδα • ${orderText} (N-1 = 9 σαρώσεις)`;
+        pseudocodeContainer.innerHTML = `
+          <div id="line-outer" class="code-line"><span class="text-sky-400 font-bold">ΓΙΑ</span> i <span class="text-sky-400 font-bold">ΑΠΟ</span> 2 <span class="text-sky-400 font-bold">ΜΕΧΡΙ</span> 10</div>
+          <div id="line-inner" class="code-line">   <span class="text-sky-400 font-bold">ΓΙΑ</span> j <span class="text-sky-400 font-bold">ΑΠΟ</span> 10 <span class="text-sky-400 font-bold">ΜΕΧΡΙ</span> i <span class="text-sky-400 font-bold">ΜΕ ΒΗΜΑ</span> -1</div>
+          <div id="line-if" class="code-line">      <span class="text-sky-400 font-bold">ΑΝ</span> Πίνακας[j - 1] ${bubbleOp} Πίνακας[j] <span class="text-sky-400 font-bold">ΤΟΤΕ</span></div>
+          <div id="line-swap" class="code-line">         αντιμετάθεσε Πίνακας[j - 1], Πίνακας[j]</div>
+          <div id="line-endif" class="code-line">      <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΑΝ</span></div>
+          <div id="line-endinner" class="code-line">   <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+          <div id="line-endouter" class="code-line"><span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+        `;
+      } else if (sortMode === "FAST") {
+        algoModeTag.textContent = `Γρήγορη Φυσαλίδα • ${orderText} (Διακοπή αν δεν γίνει αντιμετάθεση)`;
+        pseudocodeContainer.innerHTML = `
+          <div id="line-init" class="code-line">i &lt;- 2  |  αντιμετάθεση &lt;- <span class="text-emerald-400 font-bold">ΑΛΗΘΗΣ</span></div>
+          <div id="line-outer" class="code-line"><span class="text-sky-400 font-bold">ΟΣΟ</span> i &lt;= 10 <span class="text-sky-400 font-bold">ΚΑΙ</span> αντιμετάθεση = <span class="text-emerald-400 font-bold">ΑΛΗΘΗΣ</span> <span class="text-sky-400 font-bold">ΕΠΑΝΑΛΑΒΕ</span></div>
+          <div id="line-flag-reset" class="code-line">   αντιμετάθεση &lt;- <span class="text-emerald-400 font-bold">ΨΕΥΔΗΣ</span></div>
+          <div id="line-inner" class="code-line">   <span class="text-sky-400 font-bold">ΓΙΑ</span> j <span class="text-sky-400 font-bold">ΑΠΟ</span> 10 <span class="text-sky-400 font-bold">ΜΕΧΡΙ</span> i <span class="text-sky-400 font-bold">ΜΕ ΒΗΜΑ</span> -1</div>
+          <div id="line-if" class="code-line">      <span class="text-sky-400 font-bold">ΑΝ</span> Πίνακας[j - 1] ${bubbleOp} Πίνακας[j] <span class="text-sky-400 font-bold">ΤΟΤΕ</span></div>
+          <div id="line-swap" class="code-line">         αντιμετάθεσε Πίνακας[j - 1], Πίνακας[j]  |  αντιμετάθεση &lt;- <span class="text-emerald-400 font-bold">ΑΛΗΘΗΣ</span></div>
+          <div id="line-endif" class="code-line">      <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΑΝ</span></div>
+          <div id="line-endinner" class="code-line">   <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+          <div id="line-endouter" class="code-line">   i &lt;- i + 1  |  <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+        `;
+      } else {
+        algoModeTag.textContent = `Ταξινόμηση με Επιλογή • ${orderText} (Εύρεση ${isAsc ? "ελαχίστου" : "μεγίστου"})`;
+        pseudocodeContainer.innerHTML = `
+          <div id="line-outer" class="code-line"><span class="text-sky-400 font-bold">ΓΙΑ</span> i <span class="text-sky-400 font-bold">ΑΠΟ</span> 1 <span class="text-sky-400 font-bold">ΜΕΧΡΙ</span> 9</div>
+          <div id="line-init-min" class="code-line">   ${extName} &lt;- Πίνακας[i]  |  ${extPosName} &lt;- i</div>
+          <div id="line-inner" class="code-line">   <span class="text-sky-400 font-bold">ΓΙΑ</span> j <span class="text-sky-400 font-bold">ΑΠΟ</span> i + 1 <span class="text-sky-400 font-bold">ΜΕΧΡΙ</span> 10</div>
+          <div id="line-if" class="code-line">      <span class="text-sky-400 font-bold">ΑΝ</span> Πίνακας[j] ${selOp} ${extName} <span class="text-sky-400 font-bold">ΤΟΤΕ</span></div>
+          <div id="line-new-min" class="code-line">         ${extName} &lt;- Πίνακας[j]  |  ${extPosName} &lt;- j</div>
+          <div id="line-endif" class="code-line">      <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΑΝ</span></div>
+          <div id="line-endinner" class="code-line">   <span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+          <div id="line-swap" class="code-line">   αντιμετάθεσε Πίνακας[i], Πίνακας[${extPosName}]</div>
+          <div id="line-endouter" class="code-line"><span class="text-sky-400 font-bold">ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</span></div>
+        `;
+      }
+    }
+
+    function highlightCodeLine(lineId, styleClass = "active-line") {
+      document.querySelectorAll(".code-line").forEach(el => {
+        el.classList.remove("active-line", "active-swap", "active-done");
+      });
+      if (lineId) {
+        const target = document.getElementById(lineId);
+        if (target) target.classList.add(styleClass);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       2. ARRAY GENERATION (Random, Nearly Sorted, Reverse Sorted)
+       -------------------------------------------------------------------------- */
+    function generateArray(type = "RANDOM") {
+      stopAutoPlay();
+      const isAsc = sortOrder === "ASC";
+      const pool = new Set();
+      while (pool.size < ARRAY_SIZE) {
+        pool.add(Math.floor(Math.random() * 92) + 8); // 8..99 for clear bar heights
+      }
+      const arr = Array.from(pool);
+
+      if (type === "NEARLY") {
+        arr.sort((a, b) => (isAsc ? a - b : b - a));
+        // Swap only 2 adjacent pairs so Fast Bubble Sort finishes in 2 passes!
+        [arr[2], arr[3]] = [arr[3], arr[2]];
+        [arr[7], arr[8]] = [arr[8], arr[7]];
+      } else if (type === "REVERSE") {
+        arr.sort((a, b) => (isAsc ? b - a : a - b));
+      }
+
+      initialData = arr.slice();
+      resetSortState();
+    }
+
+    function buildArrayCells() {
+      arrayGrid.innerHTML = "";
+      for (let idx = 1; idx <= ARRAY_SIZE; idx++) {
+        const val = arrayData[idx - 1];
+        const barWidthPct = Math.max(10, val);
+        const row = document.createElement("div");
+        row.id = `cell-${idx}`;
+        row.className = "array-row rounded-xl px-2.5 py-1.5 flex items-center gap-2.5 shadow-2xs";
+        row.innerHTML = `
+          <span class="mono text-xs font-extrabold w-7 text-right text-slate-500">[${idx}]</span>
+          <span id="val-${idx}" class="mono text-sm font-extrabold w-7 text-center">${val}</span>
+          <div class="flex-1 h-4 flex items-center overflow-hidden">
+            <div id="bar-${idx}" class="value-bar h-full rounded-full" style="width: ${barWidthPct}%;"></div>
+          </div>
+        `;
+        arrayGrid.appendChild(row);
+      }
+    }
+
+    function updateCellsVisual(activeA = -1, activeB = -1, stateType = "NONE") {
+      for (let idx = 1; idx <= ARRAY_SIZE; idx++) {
+        const val = arrayData[idx - 1];
+        const barWidthPct = Math.max(10, val);
+        const bar = document.getElementById(`bar-${idx}`);
+        const row = document.getElementById(`cell-${idx}`);
+        const valSpan = document.getElementById(`val-${idx}`);
+
+        if (valSpan) valSpan.textContent = val;
+        if (bar) bar.style.width = `${barWidthPct}%`;
+
+        const isSorted = idx <= sortedUpTo;
+        const isPair = idx === activeA || idx === activeB;
+        const isSelMin = sortMode === "SELECTION" && phase !== "FINISHED" && idx === minIdx;
+
+        if (row) {
+          row.className = "array-row rounded-xl px-2.5 py-1.5 flex items-center gap-2.5 shadow-2xs";
+          if (isPair && stateType === "COMPARING") row.classList.add("row-comparing");
+          else if (isPair && stateType === "SWAPPING") row.classList.add("row-swapping");
+          else if (isSelMin) row.classList.add("row-min");
+          else if (isSorted) row.classList.add("row-sorted");
+        }
+
+        if (bar) {
+          bar.className = "value-bar h-full rounded-full";
+          if (isPair && stateType === "COMPARING") bar.classList.add("bar-comparing");
+          else if (isPair && stateType === "SWAPPING") bar.classList.add("bar-swapping");
+          else if (isSelMin) bar.classList.add("bar-min");
+          else if (isSorted) bar.classList.add("bar-sorted");
+        }
+      }
+    }
+
+    function position3DSphereAtRow(rowIdx, sphereState = "MIN_HOLD") {
+      const targetRow = document.getElementById(`cell-${rowIdx}`);
+      const arena = document.getElementById("arena-container");
+      if (!targetRow || !arena) return;
+
+      const rowRect = targetRow.getBoundingClientRect();
+      const arenaRect = arena.getBoundingClientRect();
+      const sphereHeight = 54;
+      const topPx = (rowRect.top - arenaRect.top) + (rowRect.height / 2) - (sphereHeight / 2);
+
+      const extTag = sortOrder === "ASC" ? "min" : "max";
+      sphereIdxTag.textContent = `${extTag} [${rowIdx}]`;
+      sphereValText.textContent = arrayData[rowIdx - 1];
+      compareSphere.style.top = `${topPx}px`;
+      compareSphere.classList.remove("opacity-0", "sphere-new-min", "sphere-swapping");
+
+      if (sphereState === "NEW_MIN") {
+        compareSphere.classList.add("sphere-new-min");
+      } else if (sphereState === "SWAPPING") {
+        compareSphere.classList.add("sphere-swapping");
+      }
+    }
+
+    function positionBubbleOverPair(upperIdx, lowerIdx, mode = "COMPARING") {
+      const upperRow = document.getElementById(`cell-${upperIdx}`);
+      const lowerRow = document.getElementById(`cell-${lowerIdx}`);
+      const arena = document.getElementById("arena-container");
+      if (!upperRow || !lowerRow || !arena) return;
+
+      const upperRect = upperRow.getBoundingClientRect();
+      const lowerRect = lowerRow.getBoundingClientRect();
+      const arenaRect = arena.getBoundingClientRect();
+
+      const pad = 4;
+      const topPx = (upperRect.top - arenaRect.top) - pad;
+      const heightPx = (lowerRect.bottom - upperRect.top) + (pad * 2);
+
+      bubbleLens.style.top = `${topPx}px`;
+      bubbleLens.style.height = `${heightPx}px`;
+      bubbleLens.classList.remove("opacity-0", "bubble-comparing", "bubble-swapping", "bubble-ok");
+
+      if (mode === "SWAPPING") {
+        bubbleLens.classList.add("bubble-swapping");
+        bubbleTag.textContent = "⇅ Αντιμετάθεση!";
+        bubbleTag.className = "mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-600 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap";
+      } else if (mode === "OK") {
+        bubbleLens.classList.add("bubble-ok");
+        bubbleTag.textContent = "✔ Σωστή σειρά";
+        bubbleTag.className = "mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-600 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap";
+      } else {
+        const cmpSymbol = sortOrder === "ASC" ? ">" : "<";
+        bubbleLens.classList.add("bubble-comparing");
+        bubbleTag.textContent = `[${upperIdx}] ${cmpSymbol} [${lowerIdx}];`;
+        bubbleTag.className = "mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap";
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       3. RESET & STEP EXECUTION ENGINE
+       -------------------------------------------------------------------------- */
+    function resetSortState() {
+      stopAutoPlay();
+      arrayData = initialData.slice();
+      comparisons = 0;
+      swaps = 0;
+      sortedUpTo = 0;
+      phase = "INIT";
+
+      const isFast = sortMode === "FAST";
+      const isSelection = sortMode === "SELECTION";
+      const isAsc = sortOrder === "ASC";
+      const extLabel = isAsc ? "min" : "max";
+
+      boxFlag.classList.toggle("hidden", !isFast);
+      boxMin.classList.toggle("hidden", !isSelection);
+
+      if (isSelection) {
+        outerI = 1;
+        innerJ = 2;
+        minVal = arrayData[0];
+        minIdx = 1;
+        selSubPhase = "SCAN";
+
+        badgeDirection.textContent = isAsc ? "🎯 Επιλογή ελαχίστου" : "🎯 Επιλογή μεγίστου";
+        passLabelText.textContent = "Θέση";
+        bubbleLens.classList.add("opacity-0");
+
+        buildArrayCells();
+        updateCellsVisual(2, -1, "COMPARING");
+
+        requestAnimationFrame(() => {
+          position3DSphereAtRow(minIdx, "MIN_HOLD");
+        });
+
+        updateVariablesUI();
+        highlightCodeLine("line-init-min", "active-line");
+
+        comparisonBanner.className = "border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+        comparisonText.textContent = `Έτοιμο: Η 3D σφαίρα κρατά το αρχικό ${extLabel} = Πίνακας[1] (${minVal}). Έλεγχος στο Πίνακας[2].`;
+
+        resultBox.className = "border-l-4 border-purple-600 rounded-xl px-3 py-2 text-xs leading-relaxed";
+        resultTitle.textContent = `1ο Βήμα Επιλογής (i = 1 • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
+        resultDesc.textContent = isAsc
+          ? `Στην Ταξινόμηση με Επιλογή η 3D σφαίρα δείχνει το τρέχον ελάχιστο (min). Όταν βρεθεί μικρότερο στοιχείο κατά τη σάρωση, η σφαίρα μετακινείται σε αυτό!`
+          : `Στην Ταξινόμηση με Επιλογή η 3D σφαίρα δείχνει το τρέχον μέγιστο (max). Όταν βρεθεί μεγαλύτερο στοιχείο κατά τη σάρωση, η σφαίρα μετακινείται σε αυτό!`;
+      } else {
+        outerI = 2;
+        innerJ = ARRAY_SIZE;
+        swappedInPass = false;
+
+        badgeDirection.textContent = isAsc ? "⬆ Μικρότερα προς [1]" : "⬆ Μεγαλύτερα προς [1]";
+        passLabelText.textContent = "Σάρωση";
+        compareSphere.classList.add("opacity-0");
+
+        buildArrayCells();
+        updateCellsVisual(ARRAY_SIZE - 1, ARRAY_SIZE, "COMPARING");
+
+        requestAnimationFrame(() => {
+          positionBubbleOverPair(ARRAY_SIZE - 1, ARRAY_SIZE, "COMPARING");
+        });
+
+        updateVariablesUI();
+        highlightCodeLine(isFast ? "line-init" : "line-outer", "active-line");
+
+        comparisonBanner.className = "border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+        comparisonText.textContent = `Έτοιμο (${isAsc ? "Αύξουσα" : "Φθίνουσα"}): Η φυσαλίδα βρίσκεται στις κάτω θέσεις [9] και [10].`;
+
+        resultBox.className = "border-l-4 border-blue-700 rounded-xl px-3 py-2 text-xs leading-relaxed";
+        resultTitle.textContent = `1η Σάρωση (i = 2 • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
+        resultDesc.textContent = isFast
+          ? `Στη Γρήγορη Φυσαλίδα, αν ολοκληρωθεί μία σάρωση χωρίς καμία αντιμετάθεση (αντιμετάθεση = ΨΕΥΔΗΣ), ο αλγόριθμος σταματά αμέσως!`
+          : `Στην Κλασική Φυσαλίδα εκτελούνται υποχρεωτικά και οι 9 σαρώσεις (i από 2 μέχρι 10), ανεξάρτητα αν ο πίνακας ταξινομηθεί νωρίτερα.`;
+      }
+    }
+
+    function updateVariablesUI() {
+      const isSelection = sortMode === "SELECTION";
+      const isAsc = sortOrder === "ASC";
+      badgePass.textContent = isSelection ? Math.min(outerI, 9) : Math.min(outerI - 1, 9);
+      varI.textContent = outerI;
+      varJ.textContent = innerJ;
+      varComps.textContent = comparisons;
+      varSwaps.textContent = swaps;
+
+      varFlag.textContent = swappedInPass ? "ΑΛΗΘΗΣ" : "ΨΕΥΔΗΣ";
+      varFlag.className = swappedInPass
+        ? "mono text-sm font-extrabold text-rose-600 dark:text-rose-400"
+        : "mono text-sm font-extrabold text-amber-600 dark:text-amber-400";
+
+      labelExtrema.innerHTML = isAsc
+        ? `Τρέχον Ελάχιστο (<span class="mono">min</span>) &amp; Θέση (<span class="mono">θέση_min</span>):`
+        : `Τρέχον Μέγιστο (<span class="mono">max</span>) &amp; Θέση (<span class="mono">θέση_max</span>):`;
+      varMin.textContent = `${isAsc ? "min" : "max"} = ${minVal} (θέση [${minIdx}])`;
+    }
+
+    function executeSelectionStep() {
+      if (phase === "FINISHED") return;
+      const isAsc = sortOrder === "ASC";
+      const extLabel = isAsc ? "min" : "max";
+      const extWord = isAsc ? "ελάχιστο" : "μέγιστο";
+
+      // Subphase SWAP_END: End of inner j loop -> swap Πίνακας[outerI] and Πίνακας[minIdx]
+      if (selSubPhase === "SWAP_END") {
+        const valAtI = arrayData[outerI - 1];
+        const valAtMin = arrayData[minIdx - 1];
+
+        [arrayData[outerI - 1], arrayData[minIdx - 1]] = [valAtMin, valAtI];
+        swaps++;
+        sortedUpTo = outerI;
+        updateVariablesUI();
+        updateCellsVisual(outerI, minIdx, "SWAPPING");
+        position3DSphereAtRow(outerI, "SWAPPING");
+        highlightCodeLine("line-swap", "active-swap");
+
+        comparisonBanner.className = "border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
+        comparisonText.textContent = outerI === minIdx
+          ? `Το ${extWord} (${valAtMin}) ήταν ήδη στη θέση [${outerI}] (αντιμετάθεση με τον εαυτό του).`
+          : `Αντιμετάθεση Πίνακας[${outerI}] (${valAtI}) ⇄ Πίνακας[${minIdx}] (${valAtMin})!`;
+
+        outerI++;
+        if (outerI >= ARRAY_SIZE) {
+          sortedUpTo = ARRAY_SIZE;
+          finishSorting(false);
+          return;
+        }
+
+        // Initialize next outer pass
+        minVal = arrayData[outerI - 1];
+        minIdx = outerI;
+        innerJ = outerI + 1;
+        selSubPhase = "SCAN";
+        phase = "STEP_DECIDED";
+        updateVariablesUI();
+
+        setTimeout(() => {
+          if (sortMode === "SELECTION" && phase !== "FINISHED") {
+            position3DSphereAtRow(minIdx, "MIN_HOLD");
+          }
+        }, 320);
+
+        resultTitle.textContent = `Κλείδωσε η θέση [${sortedUpTo}] → Επόμενο βήμα i = ${outerI}`;
+        resultDesc.textContent = `Η 3D σφαίρα κρατά το νέο αρχικό ${extLabel} = Πίνακας[${outerI}] (${minVal}). Έλεγχος από [${innerJ}] έως [10].`;
+        return;
+      }
+
+      // Step A: Highlight candidate Πίνακας[j] and compare with 3D sphere min/max
+      if (phase === "INIT" || phase === "STEP_DECIDED") {
+        const candVal = arrayData[innerJ - 1];
+        const opChar = isAsc ? "<" : ">";
+        comparisons++;
+        updateVariablesUI();
+        updateCellsVisual(innerJ, -1, "COMPARING");
+        position3DSphereAtRow(minIdx, "MIN_HOLD");
+        highlightCodeLine("line-if", "active-line");
+
+        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+        comparisonText.textContent = `Σύγκριση: Πίνακας[${innerJ}] (${candVal}) ${opChar} 3D Σφαίρα ${extLabel} (${minVal});`;
+
+        phase = "COMPARING";
+        return;
+      }
+
+      // Step B: Decide if new extremum found -> move 3D sphere to new minIdx!
+      if (phase === "COMPARING") {
+        const candVal = arrayData[innerJ - 1];
+        const isBetter = isAsc ? (candVal < minVal) : (candVal > minVal);
+
+        if (isBetter) {
+          minVal = candVal;
+          minIdx = innerJ;
+          updateVariablesUI();
+          updateCellsVisual(innerJ, -1, "NONE");
+          position3DSphereAtRow(minIdx, "NEW_MIN");
+          highlightCodeLine("line-new-min", "active-swap");
+
+          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
+          comparisonText.textContent = `ΝΑΙ (${candVal} ${isAsc ? "<" : ">"} προηγ. ${extLabel}) → Η 3D σφαίρα μετακινείται στο νέο ${extLabel} = ${minVal} [${minIdx}]!`;
+        } else {
+          updateCellsVisual(-1, -1, "NONE");
+          position3DSphereAtRow(minIdx, "MIN_HOLD");
+          highlightCodeLine("line-endif", "active-line");
+
+          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+          comparisonText.textContent = `ΟΧΙ (${candVal} ${isAsc ? "≥" : "≤"} ${minVal}) → Η 3D σφαίρα παραμένει στο ${extLabel} = ${minVal} [${minIdx}].`;
+        }
+
+        innerJ++;
+        if (innerJ <= ARRAY_SIZE) {
+          phase = "STEP_DECIDED";
+          updateVariablesUI();
+        } else {
+          // Inner loop finished -> next step will swap Πίνακας[outerI] with Πίνακας[minIdx]
+          selSubPhase = "SWAP_END";
+          phase = "STEP_DECIDED";
+          highlightCodeLine("line-endinner", "active-line");
+          resultTitle.textContent = `Τέλος σάρωσης j (1..10) για i = ${outerI}`;
+          resultDesc.textContent = `Βρέθηκε το ${isAsc ? "μικρότερο" : "μεγαλύτερο"} στοιχείο ${extLabel} = ${minVal} στη θέση [${minIdx}]. Στο επόμενο βήμα θα αντιμετατεθεί με το Πίνακας[${outerI}].`;
+        }
+      }
+    }
+
+    function executeSingleStep() {
+      if (phase === "FINISHED") return;
+
+      if (sortMode === "SELECTION") {
+        executeSelectionStep();
+        return;
+      }
+
+      const isFast = sortMode === "FAST";
+      const isAsc = sortOrder === "ASC";
+
+      // Step A: Compare adjacent elements arrayData[j-1] and arrayData[j]
+      if (phase === "INIT" || phase === "STEP_DECIDED") {
+        if (outerI > ARRAY_SIZE) {
+          finishSorting(false);
+          return;
+        }
+
+        const leftIdx = innerJ - 1;
+        const rightIdx = innerJ;
+        const leftVal = arrayData[leftIdx - 1];
+        const rightVal = arrayData[rightIdx - 1];
+        const opChar = isAsc ? ">" : "<";
+
+        comparisons++;
+        updateVariablesUI();
+        updateCellsVisual(leftIdx, rightIdx, "COMPARING");
+        positionBubbleOverPair(leftIdx, rightIdx, "COMPARING");
+        highlightCodeLine("line-if", "active-line");
+
+        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
+        comparisonText.textContent = `Σύγκριση: Πίνακας[${leftIdx}] (${leftVal}) ${opChar} Πίνακας[${rightIdx}] (${rightVal});`;
+
+        phase = "COMPARING";
+        return;
+      }
+
+      // Step B: Perform swap (if needed) and advance innerJ (or next outerI pass)
+      if (phase === "COMPARING") {
+        const leftIdx = innerJ - 1;
+        const rightIdx = innerJ;
+        const leftVal = arrayData[leftIdx - 1];
+        const rightVal = arrayData[rightIdx - 1];
+        const shouldSwap = isAsc ? (leftVal > rightVal) : (leftVal < rightVal);
+
+        if (shouldSwap) {
+          // SWAP!
+          [arrayData[leftIdx - 1], arrayData[rightIdx - 1]] = [rightVal, leftVal];
+          swaps++;
+          swappedInPass = true;
+          updateVariablesUI();
+          updateCellsVisual(leftIdx, rightIdx, "SWAPPING");
+          positionBubbleOverPair(leftIdx, rightIdx, "SWAPPING");
+          highlightCodeLine("line-swap", "active-swap");
+
+          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold flex items-center gap-2";
+          comparisonText.textContent = `ΝΑΙ (${leftVal} ${isAsc ? ">" : "<"} ${rightVal}) → Αντιμετάθεση θέσεων [${leftIdx}] ⇄ [${rightIdx}]!`;
+        } else {
+          // NO SWAP
+          updateCellsVisual(leftIdx, rightIdx, "NONE");
+          positionBubbleOverPair(leftIdx, rightIdx, "OK");
+          highlightCodeLine("line-endif", "active-line");
+
+          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
+          comparisonText.textContent = `ΟΧΙ (${leftVal} ${isAsc ? "≤" : "≥"} ${rightVal}) → Καμία αντιμετάθεση.`;
+        }
+
+        // Initialize next outer pass
+        minVal = arrayData[outerI - 1];
+        minIdx = outerI;
+        innerJ = outerI + 1;
+        selSubPhase = "SCAN";
+        phase = "STEP_DECIDED";
+        updateVariablesUI();
+
+        setTimeout(() => {
+          if (sortMode === "SELECTION" && phase !== "FINISHED") {
+            position3DSphereAtRow(minIdx, "MIN_HOLD");
+          }
+        }, 320);
+
+        resultTitle.textContent = `Κλείδωσε η θέση [${sortedUpTo}] → Επόμενο βήμα i = ${outerI}`;
+        resultDesc.textContent = `Η 3D σφαίρα κρατά το νέο αρχικό min = Πίνακας[${outerI}] (${minVal}). Έλεγχος από [${innerJ}] έως [10].`;
+        return;
+      }
+
+      // Step A: Highlight candidate Πίνακας[j] and compare with 3D sphere min
+      if (phase === "INIT" || phase === "STEP_DECIDED") {
+        const candVal = arrayData[innerJ - 1];
+        comparisons++;
+        updateVariablesUI();
+        updateCellsVisual(innerJ, -1, "COMPARING");
+        position3DSphereAtRow(minIdx, "MIN_HOLD");
+        highlightCodeLine("line-if", "active-line");
+
+        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+        comparisonText.textContent = `Σύγκριση: Πίνακας[${innerJ}] (${candVal}) < 3D Σφαίρα min (${minVal});`;
+
+        phase = "COMPARING";
+        return;
+      }
+
+      // Step B: Decide if new minimum found -> move 3D sphere to new minIdx!
+      if (phase === "COMPARING") {
+        const candVal = arrayData[innerJ - 1];
+
+        if (candVal < minVal) {
+          minVal = candVal;
+          minIdx = innerJ;
+          updateVariablesUI();
+          updateCellsVisual(innerJ, -1, "NONE");
+          position3DSphereAtRow(minIdx, "NEW_MIN");
+          highlightCodeLine("line-new-min", "active-swap");
+
+          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
+          comparisonText.textContent = `ΝΑΙ (${candVal} < προηγ. min) → Η 3D σφαίρα μετακινείται στο νέο min = ${minVal} [${minIdx}]!`;
+        } else {
+          updateCellsVisual(-1, -1, "NONE");
+          position3DSphereAtRow(minIdx, "MIN_HOLD");
+          highlightCodeLine("line-endif", "active-line");
+
+          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
+          comparisonText.textContent = `ΟΧΙ (${candVal} ≥ ${minVal}) → Η 3D σφαίρα παραμένει στο min = ${minVal} [${minIdx}].`;
+        }
+
+        innerJ++;
+        if (innerJ <= ARRAY_SIZE) {
+          phase = "STEP_DECIDED";
+          updateVariablesUI();
+        } else {
+          // Inner loop finished -> next step will swap Πίνακας[outerI] with Πίνακας[minIdx]
+          selSubPhase = "SWAP_END";
+          phase = "STEP_DECIDED";
+          highlightCodeLine("line-endinner", "active-line");
+          resultTitle.textContent = `Τέλος σάρωσης j (1..10) για i = ${outerI}`;
+          resultDesc.textContent = `Βρέθηκε το μικρότερο στοιχείο min = ${minVal} στη θέση [${minIdx}]. Στο επόμενο βήμα θα αντιμετατεθεί με το Πίνακας[${outerI}].`;
+        }
+      }
+    }
+
+    function executeSingleStep() {
+      if (phase === "FINISHED") return;
+
+      if (sortMode === "SELECTION") {
+        executeSelectionStep();
+        return;
+      }
+
+      const isFast = sortMode === "FAST";
+
+      // Step A: Compare adjacent elements arrayData[j-1] and arrayData[j]
+      if (phase === "INIT" || phase === "STEP_DECIDED") {
+        if (outerI > ARRAY_SIZE) {
+          finishSorting(false);
+          return;
+        }
+
+        const leftIdx = innerJ - 1;
+        const rightIdx = innerJ;
+        const leftVal = arrayData[leftIdx - 1];
+        const rightVal = arrayData[rightIdx - 1];
+
+        comparisons++;
+        updateVariablesUI();
+        updateCellsVisual(leftIdx, rightIdx, "COMPARING");
+        positionBubbleOverPair(leftIdx, rightIdx, "COMPARING");
+        highlightCodeLine("line-if", "active-line");
+
+        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
+        comparisonText.textContent = `Σύγκριση: Πίνακας[${leftIdx}] (${leftVal}) > Πίνακας[${rightIdx}] (${rightVal});`;
+
+        phase = "COMPARING";
+        return;
+      }
+
+      // Step B: Perform swap (if needed) and advance innerJ (or next outerI pass)
+      if (phase === "COMPARING") {
+        const leftIdx = innerJ - 1;
+        const rightIdx = innerJ;
+        const leftVal = arrayData[leftIdx - 1];
+        const rightVal = arrayData[rightIdx - 1];
+
+        if (leftVal > rightVal) {
+          // SWAP!
+          [arrayData[leftIdx - 1], arrayData[rightIdx - 1]] = [rightVal, leftVal];
+          swaps++;
+          swappedInPass = true;
+          updateVariablesUI();
+          updateCellsVisual(leftIdx, rightIdx, "SWAPPING");
+          positionBubbleOverPair(leftIdx, rightIdx, "SWAPPING");
+          highlightCodeLine("line-swap", "active-swap");
+
+          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold flex items-center gap-2";
+          comparisonText.textContent = `ΝΑΙ (${leftVal} > ${rightVal}) → Αντιμετάθεση θέσεων [${leftIdx}] ⇄ [${rightIdx}]!`;
+        } else {
+          // NO SWAP
+          updateCellsVisual(leftIdx, rightIdx, "NONE");
+          positionBubbleOverPair(leftIdx, rightIdx, "OK");
+          highlightCodeLine("line-endif", "active-line");
+
+          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
+          comparisonText.textContent = `ΟΧΙ (${leftVal} ≤ ${rightVal}) → Καμία αντιμετάθεση.`;
+        }
+
+        // Advance inner loop j down to outerI
+        innerJ--;
+        if (innerJ >= outerI) {
+          phase = "STEP_DECIDED";
+          updateVariablesUI();
+        } else {
+          // End of current pass outerI: element at (outerI - 1) is now in its final sorted position!
+          sortedUpTo = outerI - 1;
+
+          // Check Early Exit for Fast Bubble Sort
+          if (isFast && !swappedInPass) {
+            finishSorting(true);
+            return;
+          }
+
+          outerI++;
+          if (outerI > ARRAY_SIZE) {
+            sortedUpTo = ARRAY_SIZE;
+            finishSorting(false);
+            return;
+          }
+
+          // Prepare next pass
+          innerJ = ARRAY_SIZE;
+          swappedInPass = false;
+          phase = "STEP_DECIDED";
+          updateVariablesUI();
+          updateCellsVisual(-1, -1, "NONE");
+
+          resultTitle.textContent = `Ολοκλήρωση σάρωσης ${outerI - 2} → Έναρξη σάρωσης ${outerI - 1} (i = ${outerI})`;
+          resultDesc.textContent = `Το στοιχείο στη θέση [${sortedUpTo}] κλείδωσε οριστικά στην κορυφή (πράσινο). Η φυσαλίδα επιστρέφει στη βάση [9]-[10].`;
+        }
+      }
+    }
+
+    function finishSorting(earlyStopped) {
+      phase = "FINISHED";
+      sortedUpTo = ARRAY_SIZE;
+      updateCellsVisual(-1, -1, "NONE");
+      bubbleLens.classList.add("opacity-0");
+      compareSphere.classList.add("opacity-0");
+      highlightCodeLine("line-endouter", "active-done");
+
+      const isSelection = sortMode === "SELECTION";
+      const passesExecuted = earlyStopped ? (outerI - 1) : 9;
+      const savedPasses = 9 - passesExecuted;
+
+      comparisonBanner.className = "border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
+      comparisonText.textContent = earlyStopped
+        ? `⚡ Πρόωρος τερματισμός στη σάρωση ${passesExecuted}! Ο πίνακας ταξινομήθηκε.`
+        : `✔ Ο πίνακας ταξινομήθηκε πλήρως σε ${passesExecuted} ${isSelection ? "βήματα επιλογής" : "σαρώσεις"}!`;
+
+      resultBox.className = "border-l-4 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-xl px-3 py-2 text-xs leading-relaxed";
+      if (isSelection) {
+        resultTitle.textContent = `Ταξινόμηση με Επιλογή: Ολοκλήρωση (${comparisons} συγκρίσεις, ${swaps} αντιμεταθέσεις)`;
+        resultDesc.textContent = `Η Ταξινόμηση με Επιλογή εκτελεί πάντα 45 συγκρίσεις (9+8+...+1) και το πολύ 9 αντιμεταθέσεις (μία στο τέλος κάθε εξωτερικής επανάληψης).`;
+      } else {
+        resultTitle.textContent = earlyStopped
+          ? `Γρήγορη Φυσαλίδα: Ολοκλήρωση σε ${passesExecuted} από 9 σαρώσεις!`
+          : `Ολοκλήρωση Ταξινόμησης (${comparisons} συγκρίσεις, ${swaps} αντιμεταθέσεις)`;
+        resultDesc.textContent = earlyStopped
+          ? `Στη σάρωση ${passesExecuted} δεν έγινε καμία αντιμετάθεση (αντιμετάθεση = ΨΕΥΔΗΣ), άρα ο αλγόριθμος σταμάτησε νωρίτερα γλιτώνοντας ${savedPasses} περιττές σαρώσεις!`
+          : `Εκτελέστηκαν ${comparisons} συγκρίσεις και ${swaps} αντιμεταθέσεις. Δοκίμασε τον ίδιο πίνακα με «Σχεδόν ταξινομημένος» στην καρτέλα Γρήγορη Φυσαλίδα!`;
+      }
+
+      stopAutoPlay();
+    }
+
+    /* --------------------------------------------------------------------------
+       4. AUTO-PLAY TIMER & SPEED CONTROLS
+       -------------------------------------------------------------------------- */
+    function getStepDelay() {
+      const val = Number(speedRange.value);
+      if (val === 1) return 900; // Αργή
+      if (val === 3) return 220; // Γρήγορη
+      return 500;                // Κανονική
+    }
+
+    function startAutoPlay() {
+      if (phase === "FINISHED") {
+        resetSortState();
+      }
+      isPlaying = true;
+      playIcon.textContent = "⏸";
+      playLabel.textContent = "Παύση";
+      btnPlay.classList.replace("bg-emerald-600", "bg-amber-600");
+      btnPlay.classList.replace("hover:bg-emerald-700", "hover:bg-amber-700");
+
+      executeSingleStep();
+      timerId = setInterval(() => {
+        if (phase === "FINISHED") {
+          stopAutoPlay();
+        } else {
+          executeSingleStep();
+        }
+      }, getStepDelay());
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      playIcon.textContent = "▶";
+      playLabel.textContent = "Εκκίνηση";
+      btnPlay.classList.replace("bg-amber-600", "bg-emerald-600");
+      btnPlay.classList.replace("hover:bg-amber-700", "hover:bg-emerald-700");
+    }
+
+    /* --------------------------------------------------------------------------
+       5. EVENT LISTENERS
+       -------------------------------------------------------------------------- */
+    btnGenerate.addEventListener("click", () => generateArray("RANDOM"));
+    btnNearlySorted.addEventListener("click", () => generateArray("NEARLY"));
+    btnReverseSorted.addEventListener("click", () => generateArray("REVERSE"));
+
+    btnPlay.addEventListener("click", () => {
+      if (isPlaying) stopAutoPlay();
+      else startAutoPlay();
+    });
+
+    btnStep.addEventListener("click", () => {
+      if (isPlaying) stopAutoPlay();
+      executeSingleStep();
+    });
+
+    btnReset.addEventListener("click", resetSortState);
+
+    speedRange.addEventListener("input", () => {
+      const val = Number(speedRange.value);
+      speedLabel.textContent = val === 1 ? "Αργή" : val === 3 ? "Γρήγορη" : "Κανονική";
+      if (isPlaying) {
+        stopAutoPlay();
+        startAutoPlay();
+      }
+    });
+
+    function setSortMode(newMode) {
+      if (sortMode === newMode) return;
+      sortMode = newMode;
+
+      const tabs = [
+        { el: tabClassic, mode: "CLASSIC" },
+        { el: tabFast, mode: "FAST" },
+        { el: tabSelection, mode: "SELECTION" }
+      ];
+
+      tabs.forEach(t => {
+        if (t.mode === newMode) {
+          t.el.className = "px-3 py-1.5 rounded-lg bg-blue-700 text-white transition";
+          t.el.style.color = "";
+        } else {
+          t.el.className = "px-3 py-1.5 rounded-lg transition hover:text-blue-600";
+          t.el.style.color = "var(--text-muted)";
+        }
+      });
+
+      renderPseudocode();
+      resetSortState(); // Keep same initialData so teacher can directly compare all 3 algorithms!
+    }
+
+    tabClassic.addEventListener("click", () => setSortMode("CLASSIC"));
+    tabFast.addEventListener("click", () => setSortMode("FAST"));
+    tabSelection.addEventListener("click", () => setSortMode("SELECTION"));
+
+    // Ascending / Descending Order Toggle
+    btnOrder.addEventListener("click", () => {
+      sortOrder = sortOrder === "ASC" ? "DESC" : "ASC";
+      const isAsc = sortOrder === "ASC";
+      orderIcon.textContent = isAsc ? "⬆" : "⬇";
+      orderLabel.textContent = isAsc ? "Αύξουσα (Μικρό→Μεγάλο)" : "Φθίνουσα (Μεγάλο→Μικρό)";
+      renderPseudocode();
+      resetSortState();
+    });
+
+    // Dark / Light Mode Toggle
+    const btnTheme = document.getElementById("btn-theme");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    btnTheme.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? "Ανοιχτό" : "Σκούρο";
+    });
+
+    // Interactive Metric Reveal Buttons (i, j, Συγκρίσεις, Αντιμεταθέσεις)
+    [
+      { btnId: "toggle-var-i", valId: "var-i", maskId: "mask-var-i" },
+      { btnId: "toggle-var-j", valId: "var-j", maskId: "mask-var-j" },
+      { btnId: "toggle-var-comps", valId: "var-comps", maskId: "mask-var-comps" },
+      { btnId: "toggle-var-swaps", valId: "var-swaps", maskId: "mask-var-swaps" }
+    ].forEach(({ btnId, valId, maskId }) => {
+      const btn = document.getElementById(btnId);
+      const valEl = document.getElementById(valId);
+      const maskEl = document.getElementById(maskId);
+      if (btn && valEl && maskEl) {
+        btn.addEventListener("click", () => {
+          const isNowHidden = valEl.classList.toggle("hidden");
+          maskEl.classList.toggle("hidden", !isNowHidden);
+        });
+      }
+    });
+
+    // Reposition bubble or 3D sphere accurately on window resize
+    window.addEventListener("resize", () => {
+      if (phase === "FINISHED") return;
+      if (sortMode === "SELECTION" && minIdx <= ARRAY_SIZE) {
+        position3DSphereAtRow(minIdx, "MIN_HOLD");
+      } else if (sortMode !== "SELECTION" && innerJ >= 2) {
+        positionBubbleOverPair(innerJ - 1, innerJ, "COMPARING");
+      }
+    });
+
+    // Initialize on load
+    renderPseudocode();
+    generateArray("RANDOM");
+  </script>
+</body>
+</html>
