@@ -347,12 +347,22 @@
 
         <!-- 2. Pseudocode in ΓΛΩΣΣΑ (§3.5) -->
         <div style="background-color: #0f172a; border-color: #1e293b;" class="border rounded-2xl p-3.5 sm:p-4 text-slate-100 shadow-sm">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Αλγόριθμος σε ΓΛΩΣΣΑ (§3.5)</span>
-            <span id="algo-mode-tag" class="text-[11px] font-semibold text-slate-400">Κλασική Φυσαλίδα (N-1 σαρώσεις)</span>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Αλγόριθμος σε ΓΛΩΣΣΑ (§3.5)</span>
+              <span id="algo-mode-tag" class="text-[11px] font-semibold text-slate-400">Κλασική Φυσαλίδα (N-1 σαρώσεις)</span>
+            </div>
+            <button id="btn-toggle-code" type="button" title="Εμφάνιση ή απόκρυψη του ψευδοκώδικα" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <span id="code-toggle-icon">👁</span>
+              <span id="code-toggle-label">Εμφάνιση Κώδικα</span>
+            </button>
           </div>
 
-          <div id="pseudocode-container" class="mono text-xs sm:text-[13px] leading-snug overflow-x-auto">
+          <div id="pseudocode-hidden-hint" class="text-center py-4 text-xs text-slate-400 italic select-none">
+            Ο κώδικας είναι κρυμμένος — πάτησε «Εμφάνιση Κώδικα» για να τον αποκαλύψεις στην τάξη
+          </div>
+
+          <div id="pseudocode-container" class="mono text-xs sm:text-[13px] leading-snug overflow-x-auto hidden">
             <!-- Populated dynamically -->
           </div>
         </div>
@@ -1270,6 +1280,19 @@
       const isDark = document.body.classList.toggle("dark-mode");
       themeIcon.textContent = isDark ? "☀️" : "🌙";
       themeLabel.textContent = isDark ? "Ανοιχτό" : "Σκούρο";
+    });
+
+    // Pseudocode Show / Hide Toggle (Hidden by default for classroom questioning)
+    const btnToggleCode = document.getElementById("btn-toggle-code");
+    const codeToggleIcon = document.getElementById("code-toggle-icon");
+    const codeToggleLabel = document.getElementById("code-toggle-label");
+    const pseudocodeHiddenHint = document.getElementById("pseudocode-hidden-hint");
+
+    btnToggleCode.addEventListener("click", () => {
+      const isNowHidden = pseudocodeContainer.classList.toggle("hidden");
+      pseudocodeHiddenHint.classList.toggle("hidden", !isNowHidden);
+      codeToggleIcon.textContent = isNowHidden ? "👁" : "🙈";
+      codeToggleLabel.textContent = isNowHidden ? "Εμφάνιση Κώδικα" : "Απόκρυψη Κώδικα";
     });
 
     // Interactive Metric Reveal Buttons (i, j, Συγκρίσεις, Αντιμεταθέσεις)
