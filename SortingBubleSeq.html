@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Α.Ε.Π.Π. — Ταξινόμηση Φυσαλίδας & Γρήγορη Φυσαλίδα (§3.5)</title>
+  <title>Α.Ε.Π.Π. — Ταξινόμηση Φυσαλίδας & Γρήγορη Φυσαλίδα (§3.7)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -211,10 +211,10 @@
     <header style="background-color: var(--bg-card); border-color: var(--border-color);" class="border rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
         <span class="bg-gradient-to-r from-blue-800 to-teal-700 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg tracking-wide">
-          Α.Ε.Π.Π. • §3.5
+          Α.Ε.Π.Π. • §3.7
         </span>
         <div>
-          <h1 id="main-title" class="text-base sm:text-lg font-extrabold tracking-tight">Οπτικοποίηση Αλγορίθμων Ταξινόμησης (§3.5)</h1>
+          <h1 id="main-title" class="text-base sm:text-lg font-extrabold tracking-tight">Οπτικοποίηση Αλγορίθμων Ταξινόμησης (§3.7)</h1>
           <p id="main-subtitle" style="color: var(--text-muted);" class="text-xs font-medium">
             Κατακόρυφη διάταξη [1..10] • Φυσαλίδα, Γρήγορη Φυσαλίδα &amp; Ταξινόμηση με Επιλογή
           </p>
@@ -345,17 +345,23 @@
           </div>
         </div>
 
-        <!-- 2. Pseudocode in ΓΛΩΣΣΑ (§3.5) -->
+        <!-- 2. Pseudocode in ΓΛΩΣΣΑ (§3.7) -->
         <div style="background-color: #0f172a; border-color: #1e293b;" class="border rounded-2xl p-3.5 sm:p-4 text-slate-100 shadow-sm">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 mb-2">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 mb-2 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Αλγόριθμος σε ΓΛΩΣΣΑ (§3.5)</span>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Αλγόριθμος σε ΓΛΩΣΣΑ (§3.7)</span>
               <span id="algo-mode-tag" class="text-[11px] font-semibold text-slate-400">Κλασική Φυσαλίδα (N-1 σαρώσεις)</span>
             </div>
-            <button id="btn-toggle-code" type="button" title="Εμφάνιση ή απόκρυψη του ψευδοκώδικα" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer">
-              <span id="code-toggle-icon">👁</span>
-              <span id="code-toggle-label">Εμφάνιση Κώδικα</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-edit-code" type="button" title="Επεξεργασία εντολών σε ΓΛΩΣΣΑ" class="hidden bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
+                <span id="edit-toggle-icon">✏️</span>
+                <span id="edit-toggle-label">Επεξεργασία</span>
+              </button>
+              <button id="btn-toggle-code" type="button" title="Εμφάνιση ή απόκρυψη του ψευδοκώδικα" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <span id="code-toggle-icon">👁</span>
+                <span id="code-toggle-label">Εμφάνιση Κώδικα</span>
+              </button>
+            </div>
           </div>
 
           <div id="pseudocode-hidden-hint" class="text-center py-4 text-xs text-slate-400 italic select-none">
@@ -364,6 +370,24 @@
 
           <div id="pseudocode-container" class="mono text-xs sm:text-[13px] leading-snug overflow-x-auto hidden">
             <!-- Populated dynamically -->
+          </div>
+
+          <!-- Live Editable Code Panel -->
+          <div id="code-editor-panel" class="hidden flex flex-col gap-2">
+            <textarea id="code-textarea" rows="8" spellcheck="false" class="mono w-full bg-slate-950 text-sky-100 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-3 text-xs sm:text-[13px] leading-relaxed resize-y"></textarea>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="code-editor-status" class="text-[11px] text-slate-400">
+                Άλλαξε τα όρια (π.χ. <code class="text-amber-300">2..10</code>, <code class="text-amber-300">10..i</code>) ή τον τελεστή (<code class="text-amber-300">&gt;</code> ⇄ <code class="text-amber-300">&lt;</code>)
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-restore-code" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                  ↺ Επαναφορά Κώδικα
+                </button>
+                <button id="btn-apply-code" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer shadow-xs">
+                  ▶ Εφαρμογή &amp; Επανεκκίνηση
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -445,6 +469,101 @@
     let isPlaying = false;
     let timerId = null;
 
+    // Live Editable Code State
+    let isEditingCode = false;
+    let customCodeText = null;
+    let customConfig = {
+      active: false,
+      iStart: 2,
+      iEnd: 10,
+      jStartExpr: "10",
+      jEndExpr: "i",
+      jStep: -1,
+      operator: ">",
+      hasSwap: true,
+      setsFlagTrue: true
+    };
+
+    // Helper: Evaluate simple ΓΛΩΣΣΑ loop expressions (e.g. "10", "i", "i + 1", "10 - i")
+    function evalLoopExpr(expr, iVal) {
+      if (typeof expr === "number") return Math.max(1, Math.min(ARRAY_SIZE, expr));
+      const clean = String(expr || "").replace(/\s+/g, "").toLowerCase();
+      if (/^\d+$/.test(clean)) return Math.max(1, Math.min(ARRAY_SIZE, Number(clean)));
+      if (clean === "i") return Math.max(1, Math.min(ARRAY_SIZE, iVal));
+      let m = clean.match(/^i([+-])(\d+)$/);
+      if (m) {
+        const res = m[1] === "+" ? iVal + Number(m[2]) : iVal - Number(m[2]);
+        return Math.max(1, Math.min(ARRAY_SIZE, res));
+      }
+      m = clean.match(/^(\d+)([+-])i$/);
+      if (m) {
+        const res = m[2] === "+" ? Number(m[1]) + iVal : Number(m[1]) - iVal;
+        return Math.max(1, Math.min(ARRAY_SIZE, res));
+      }
+      m = clean.match(/^(\d+)-i([+-])(\d+)$/);
+      if (m) {
+        const base = Number(m[1]) - iVal;
+        const res = m[2] === "+" ? base + Number(m[3]) : base - Number(m[3]);
+        return Math.max(1, Math.min(ARRAY_SIZE, res));
+      }
+      return Math.max(1, Math.min(ARRAY_SIZE, iVal));
+    }
+
+    // Helper: Evaluate ΓΛΩΣΣΑ comparison operator
+    function compareValues(a, op, b) {
+      switch (op) {
+        case ">":  return a > b;
+        case "<":  return a < b;
+        case ">=": return a >= b;
+        case "<=": return a <= b;
+        case "=":  return a === b;
+        case "<>": return a !== b;
+        default:   return a > b;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function syntaxHighlightGlossaLine(rawLine) {
+      const escaped = escapeHtml(rawLine);
+      if (/^\s*(!|\/\/)/.test(rawLine)) {
+        return `<span class="text-slate-400 italic">${escaped}</span>`;
+      }
+      return escaped
+        .replace(/\b(ΓΙΑ|ΑΠΟ|ΜΕΧΡΙ|ΜΕ ΒΗΜΑ|ΟΣΟ|ΚΑΙ|ΕΠΑΝΑΛΑΒΕ|ΑΝ|ΤΟΤΕ|ΤΕΛΟΣ_ΑΝ|ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ)\b/g, '<span class="text-sky-400 font-bold">$1</span>')
+        .replace(/\b(ΑΛΗΘΗΣ|ΨΕΥΔΗΣ)\b/g, '<span class="text-emerald-400 font-bold">$1</span>');
+    }
+
+    function detectSemanticLineId(rawLine, usedIds) {
+      const trimmed = rawLine.trim();
+      if (!trimmed || trimmed.startsWith("!") || trimmed.startsWith("//")) return "";
+      const tryUse = (id) => {
+        if (!usedIds.has(id)) {
+          usedIds.add(id);
+          return id;
+        }
+        return "";
+      };
+      if (/^ΟΣΟ\b/i.test(trimmed)) return tryUse("line-outer");
+      if (/^ΓΙΑ\s+i\b/i.test(trimmed)) return tryUse("line-outer");
+      if (/^ΓΙΑ\s+j\b/i.test(trimmed)) return tryUse("line-inner");
+      if (/^ΑΝ\b/i.test(trimmed)) return tryUse("line-if");
+      if (/αντιμετάθεσε/i.test(trimmed)) return tryUse("line-swap");
+      if (/^ΤΕΛΟΣ_ΑΝ\b/i.test(trimmed)) return tryUse("line-endif");
+      if (/^ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\b/i.test(trimmed)) {
+        return usedIds.has("line-endinner") ? tryUse("line-endouter") : tryUse("line-endinner");
+      }
+      if (/i\s*<-\s*i\s*\+/i.test(trimmed)) return tryUse("line-endouter");
+      if (/(min|max)\s*<-/i.test(trimmed)) {
+        return usedIds.has("line-if") ? tryUse("line-new-min") : tryUse("line-init-min");
+      }
+      if (/αντιμετάθεση\s*<-\s*ΨΕΥΔΗΣ/i.test(trimmed)) return tryUse("line-flag-reset");
+      if (/^i\s*<-/i.test(trimmed)) return tryUse("line-init");
+      return "";
+    }
+
     // DOM References
     const arrayGrid = document.getElementById("array-grid");
     const bubbleLens = document.getElementById("bubble-lens");
@@ -493,9 +612,23 @@
     const pseudocodeContainer = document.getElementById("pseudocode-container");
 
     /* --------------------------------------------------------------------------
-       1. PSEUDOCODE RENDERING (ΓΛΩΣΣΑ §3.5)
+       1. PSEUDOCODE RENDERING (ΓΛΩΣΣΑ §3.7)
        -------------------------------------------------------------------------- */
     function renderPseudocode() {
+      // If the user has applied custom code, preserve and display their exact lines!
+      if (customCodeText !== null) {
+        const orderText = sortOrder === "ASC" ? "Αύξουσα" : "Φθίνουσα";
+        algoModeTag.textContent = `✏️ Τροποποιημένος κώδικας • ${orderText} (i: ${customConfig.iStart}→${customConfig.iEnd})`;
+        const lines = customCodeText.split("\n");
+        const usedIds = new Set();
+        pseudocodeContainer.innerHTML = lines.map(line => {
+          const lineId = detectSemanticLineId(line, usedIds);
+          const idAttr = lineId ? ` id="${lineId}"` : "";
+          return `<div${idAttr} class="code-line">${syntaxHighlightGlossaLine(line) || " "}</div>`;
+        }).join("");
+        return;
+      }
+
       const isAsc = sortOrder === "ASC";
       const bubbleOp = isAsc ? "&gt;" : "&lt;";
       const selOp = isAsc ? "&lt;" : "&gt;";
@@ -680,7 +813,7 @@
         bubbleTag.textContent = "✔ Σωστή σειρά";
         bubbleTag.className = "mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-600 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap";
       } else {
-        const cmpSymbol = sortOrder === "ASC" ? ">" : "<";
+        const cmpSymbol = customConfig.active ? customConfig.operator : (sortOrder === "ASC" ? ">" : "<");
         bubbleLens.classList.add("bubble-comparing");
         bubbleTag.textContent = `[${upperIdx}] ${cmpSymbol} [${lowerIdx}];`;
         bubbleTag.className = "mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-white absolute right-2 -top-2.5 shadow-xs whitespace-nowrap";
@@ -707,10 +840,10 @@
       boxMin.classList.toggle("hidden", !isSelection);
 
       if (isSelection) {
-        outerI = 1;
-        innerJ = 2;
-        minVal = arrayData[0];
-        minIdx = 1;
+        outerI = customConfig.active ? customConfig.iStart : 1;
+        innerJ = customConfig.active ? evalLoopExpr(customConfig.jStartExpr, outerI) : Math.min(ARRAY_SIZE, outerI + 1);
+        minVal = arrayData[outerI - 1];
+        minIdx = outerI;
         selSubPhase = "SCAN";
 
         badgeDirection.textContent = isAsc ? "🎯 Επιλογή ελαχίστου" : "🎯 Επιλογή μεγίστου";
@@ -718,7 +851,7 @@
         bubbleLens.classList.add("opacity-0");
 
         buildArrayCells();
-        updateCellsVisual(2, -1, "COMPARING");
+        updateCellsVisual(innerJ, -1, "COMPARING");
 
         requestAnimationFrame(() => {
           position3DSphereAtRow(minIdx, "MIN_HOLD");
@@ -728,16 +861,17 @@
         highlightCodeLine("line-init-min", "active-line");
 
         comparisonBanner.className = "border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
-        comparisonText.textContent = `Έτοιμο: Η 3D σφαίρα κρατά το αρχικό ${extLabel} = Πίνακας[1] (${minVal}). Έλεγχος στο Πίνακας[2].`;
+        comparisonText.textContent = `Έτοιμο: Η 3D σφαίρα κρατά το αρχικό ${extLabel} = Πίνακας[${outerI}] (${minVal}). Έλεγχος στο Πίνακας[${innerJ}].`;
 
         resultBox.className = "border-l-4 border-purple-600 rounded-xl px-3 py-2 text-xs leading-relaxed";
-        resultTitle.textContent = `1ο Βήμα Επιλογής (i = 1 • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
+        resultTitle.textContent = `1ο Βήμα Επιλογής (i = ${outerI} • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
         resultDesc.textContent = isAsc
           ? `Στην Ταξινόμηση με Επιλογή η 3D σφαίρα δείχνει το τρέχον ελάχιστο (min). Όταν βρεθεί μικρότερο στοιχείο κατά τη σάρωση, η σφαίρα μετακινείται σε αυτό!`
           : `Στην Ταξινόμηση με Επιλογή η 3D σφαίρα δείχνει το τρέχον μέγιστο (max). Όταν βρεθεί μεγαλύτερο στοιχείο κατά τη σάρωση, η σφαίρα μετακινείται σε αυτό!`;
       } else {
-        outerI = 2;
-        innerJ = ARRAY_SIZE;
+        outerI = customConfig.active ? customConfig.iStart : 2;
+        innerJ = customConfig.active ? evalLoopExpr(customConfig.jStartExpr, outerI) : ARRAY_SIZE;
+        if (innerJ < 2) innerJ = 2;
         swappedInPass = false;
 
         badgeDirection.textContent = isAsc ? "⬆ Μικρότερα προς [1]" : "⬆ Μεγαλύτερα προς [1]";
@@ -745,23 +879,23 @@
         compareSphere.classList.add("opacity-0");
 
         buildArrayCells();
-        updateCellsVisual(ARRAY_SIZE - 1, ARRAY_SIZE, "COMPARING");
+        updateCellsVisual(innerJ - 1, innerJ, "COMPARING");
 
         requestAnimationFrame(() => {
-          positionBubbleOverPair(ARRAY_SIZE - 1, ARRAY_SIZE, "COMPARING");
+          positionBubbleOverPair(innerJ - 1, innerJ, "COMPARING");
         });
 
         updateVariablesUI();
         highlightCodeLine(isFast ? "line-init" : "line-outer", "active-line");
 
         comparisonBanner.className = "border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
-        comparisonText.textContent = `Έτοιμο (${isAsc ? "Αύξουσα" : "Φθίνουσα"}): Η φυσαλίδα βρίσκεται στις κάτω θέσεις [9] και [10].`;
+        comparisonText.textContent = `Έτοιμο (${isAsc ? "Αύξουσα" : "Φθίνουσα"}): Η φυσαλίδα βρίσκεται στις θέσεις [${innerJ - 1}] και [${innerJ}].`;
 
         resultBox.className = "border-l-4 border-blue-700 rounded-xl px-3 py-2 text-xs leading-relaxed";
-        resultTitle.textContent = `1η Σάρωση (i = 2 • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
+        resultTitle.textContent = `1η Σάρωση (i = ${outerI} • ${isAsc ? "Αύξουσα" : "Φθίνουσα"})`;
         resultDesc.textContent = isFast
           ? `Στη Γρήγορη Φυσαλίδα, αν ολοκληρωθεί μία σάρωση χωρίς καμία αντιμετάθεση (αντιμετάθεση = ΨΕΥΔΗΣ), ο αλγόριθμος σταματά αμέσως!`
-          : `Στην Κλασική Φυσαλίδα εκτελούνται υποχρεωτικά και οι 9 σαρώσεις (i από 2 μέχρι 10), ανεξάρτητα αν ο πίνακας ταξινομηθεί νωρίτερα.`;
+          : `Στην Κλασική Φυσαλίδα εκτελούνται οι σαρώσεις i από ${outerI} μέχρι ${customConfig.active ? customConfig.iEnd : 10}.`;
       }
     }
 
@@ -790,28 +924,37 @@
       const isAsc = sortOrder === "ASC";
       const extLabel = isAsc ? "min" : "max";
       const extWord = isAsc ? "ελάχιστο" : "μέγιστο";
+      const iEnd = customConfig.active ? customConfig.iEnd : 9;
+      const jEnd = customConfig.active ? evalLoopExpr(customConfig.jEndExpr, outerI) : ARRAY_SIZE;
+      const jStep = customConfig.active ? customConfig.jStep : 1;
+      const opChar = customConfig.active ? customConfig.operator : (isAsc ? "<" : ">");
+      const canSwap = customConfig.active ? customConfig.hasSwap : true;
 
       // Subphase SWAP_END: End of inner j loop -> swap Πίνακας[outerI] and Πίνακας[minIdx]
       if (selSubPhase === "SWAP_END") {
         const valAtI = arrayData[outerI - 1];
         const valAtMin = arrayData[minIdx - 1];
 
-        [arrayData[outerI - 1], arrayData[minIdx - 1]] = [valAtMin, valAtI];
-        swaps++;
+        if (canSwap) {
+          [arrayData[outerI - 1], arrayData[minIdx - 1]] = [valAtMin, valAtI];
+          swaps++;
+        }
         sortedUpTo = outerI;
         updateVariablesUI();
-        updateCellsVisual(outerI, minIdx, "SWAPPING");
+        updateCellsVisual(outerI, minIdx, canSwap ? "SWAPPING" : "NONE");
         position3DSphereAtRow(outerI, "SWAPPING");
         highlightCodeLine("line-swap", "active-swap");
 
         comparisonBanner.className = "border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
-        comparisonText.textContent = outerI === minIdx
-          ? `Το ${extWord} (${valAtMin}) ήταν ήδη στη θέση [${outerI}] (αντιμετάθεση με τον εαυτό του).`
-          : `Αντιμετάθεση Πίνακας[${outerI}] (${valAtI}) ⇄ Πίνακας[${minIdx}] (${valAtMin})!`;
+        comparisonText.textContent = !canSwap
+          ? `Παράλειψη αντιμετάθεσης (αφαιρέθηκε από τον κώδικα).`
+          : outerI === minIdx
+            ? `Το ${extWord} (${valAtMin}) ήταν ήδη στη θέση [${outerI}] (αντιμετάθεση με τον εαυτό του).`
+            : `Αντιμετάθεση Πίνακας[${outerI}] (${valAtI}) ⇄ Πίνακας[${minIdx}] (${valAtMin})!`;
 
         outerI++;
-        if (outerI >= ARRAY_SIZE) {
-          sortedUpTo = ARRAY_SIZE;
+        if (outerI > iEnd || outerI >= ARRAY_SIZE) {
+          sortedUpTo = customConfig.active && iEnd < 9 ? outerI - 1 : ARRAY_SIZE;
           finishSorting(false);
           return;
         }
@@ -819,7 +962,7 @@
         // Initialize next outer pass
         minVal = arrayData[outerI - 1];
         minIdx = outerI;
-        innerJ = outerI + 1;
+        innerJ = customConfig.active ? evalLoopExpr(customConfig.jStartExpr, outerI) : outerI + 1;
         selSubPhase = "SCAN";
         phase = "STEP_DECIDED";
         updateVariablesUI();
@@ -831,14 +974,17 @@
         }, 320);
 
         resultTitle.textContent = `Κλείδωσε η θέση [${sortedUpTo}] → Επόμενο βήμα i = ${outerI}`;
-        resultDesc.textContent = `Η 3D σφαίρα κρατά το νέο αρχικό ${extLabel} = Πίνακας[${outerI}] (${minVal}). Έλεγχος από [${innerJ}] έως [10].`;
+        resultDesc.textContent = `Η 3D σφαίρα κρατά το νέο αρχικό ${extLabel} = Πίνακας[${outerI}] (${minVal}). Έλεγχος από [${innerJ}] έως [${jEnd}].`;
         return;
       }
 
       // Step A: Highlight candidate Πίνακας[j] and compare with 3D sphere min/max
       if (phase === "INIT" || phase === "STEP_DECIDED") {
+        if (outerI > iEnd) {
+          finishSorting(false);
+          return;
+        }
         const candVal = arrayData[innerJ - 1];
-        const opChar = isAsc ? "<" : ">";
         comparisons++;
         updateVariablesUI();
         updateCellsVisual(innerJ, -1, "COMPARING");
@@ -855,7 +1001,7 @@
       // Step B: Decide if new extremum found -> move 3D sphere to new minIdx!
       if (phase === "COMPARING") {
         const candVal = arrayData[innerJ - 1];
-        const isBetter = isAsc ? (candVal < minVal) : (candVal > minVal);
+        const isBetter = compareValues(candVal, opChar, minVal);
 
         if (isBetter) {
           minVal = candVal;
@@ -866,18 +1012,19 @@
           highlightCodeLine("line-new-min", "active-swap");
 
           comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
-          comparisonText.textContent = `ΝΑΙ (${candVal} ${isAsc ? "<" : ">"} προηγ. ${extLabel}) → Η 3D σφαίρα μετακινείται στο νέο ${extLabel} = ${minVal} [${minIdx}]!`;
+          comparisonText.textContent = `ΝΑΙ (${candVal} ${opChar} προηγ. ${extLabel}) → Η 3D σφαίρα μετακινείται στο νέο ${extLabel} = ${minVal} [${minIdx}]!`;
         } else {
           updateCellsVisual(-1, -1, "NONE");
           position3DSphereAtRow(minIdx, "MIN_HOLD");
           highlightCodeLine("line-endif", "active-line");
 
           comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
-          comparisonText.textContent = `ΟΧΙ (${candVal} ${isAsc ? "≥" : "≤"} ${minVal}) → Η 3D σφαίρα παραμένει στο ${extLabel} = ${minVal} [${minIdx}].`;
+          comparisonText.textContent = `ΟΧΙ (${candVal} δεν ικανοποιεί ${opChar} ${minVal}) → Η 3D σφαίρα παραμένει στο ${extLabel} = ${minVal} [${minIdx}].`;
         }
 
-        innerJ++;
-        if (innerJ <= ARRAY_SIZE) {
+        innerJ += jStep;
+        const innerContinues = jStep > 0 ? (innerJ <= jEnd && innerJ <= ARRAY_SIZE) : (innerJ >= jEnd && innerJ >= 1);
+        if (innerContinues) {
           phase = "STEP_DECIDED";
           updateVariablesUI();
         } else {
@@ -885,8 +1032,8 @@
           selSubPhase = "SWAP_END";
           phase = "STEP_DECIDED";
           highlightCodeLine("line-endinner", "active-line");
-          resultTitle.textContent = `Τέλος σάρωσης j (1..10) για i = ${outerI}`;
-          resultDesc.textContent = `Βρέθηκε το ${isAsc ? "μικρότερο" : "μεγαλύτερο"} στοιχείο ${extLabel} = ${minVal} στη θέση [${minIdx}]. Στο επόμενο βήμα θα αντιμετατεθεί με το Πίνακας[${outerI}].`;
+          resultTitle.textContent = `Τέλος σάρωσης j για i = ${outerI}`;
+          resultDesc.textContent = `Βρέθηκε το ${extWord} στοιχείο ${extLabel} = ${minVal} στη θέση [${minIdx}]. Στο επόμενο βήμα θα αντιμετατεθεί με το Πίνακας[${outerI}].`;
         }
       }
     }
@@ -901,19 +1048,24 @@
 
       const isFast = sortMode === "FAST";
       const isAsc = sortOrder === "ASC";
+      const iEnd = customConfig.active ? customConfig.iEnd : ARRAY_SIZE;
+      const jEnd = customConfig.active ? evalLoopExpr(customConfig.jEndExpr, outerI) : outerI;
+      const jStep = customConfig.active ? customConfig.jStep : -1;
+      const opChar = customConfig.active ? customConfig.operator : (isAsc ? ">" : "<");
+      const canSwap = customConfig.active ? customConfig.hasSwap : true;
+      const setsFlag = customConfig.active ? customConfig.setsFlagTrue : true;
 
       // Step A: Compare adjacent elements arrayData[j-1] and arrayData[j]
       if (phase === "INIT" || phase === "STEP_DECIDED") {
-        if (outerI > ARRAY_SIZE) {
+        if (outerI > iEnd) {
           finishSorting(false);
           return;
         }
 
-        const leftIdx = innerJ - 1;
-        const rightIdx = innerJ;
+        const leftIdx = Math.max(1, innerJ - 1);
+        const rightIdx = Math.min(ARRAY_SIZE, innerJ);
         const leftVal = arrayData[leftIdx - 1];
         const rightVal = arrayData[rightIdx - 1];
-        const opChar = isAsc ? ">" : "<";
 
         comparisons++;
         updateVariablesUI();
@@ -930,179 +1082,52 @@
 
       // Step B: Perform swap (if needed) and advance innerJ (or next outerI pass)
       if (phase === "COMPARING") {
-        const leftIdx = innerJ - 1;
-        const rightIdx = innerJ;
+        const leftIdx = Math.max(1, innerJ - 1);
+        const rightIdx = Math.min(ARRAY_SIZE, innerJ);
         const leftVal = arrayData[leftIdx - 1];
         const rightVal = arrayData[rightIdx - 1];
-        const shouldSwap = isAsc ? (leftVal > rightVal) : (leftVal < rightVal);
+        const shouldSwap = compareValues(leftVal, opChar, rightVal);
 
         if (shouldSwap) {
-          // SWAP!
-          [arrayData[leftIdx - 1], arrayData[rightIdx - 1]] = [rightVal, leftVal];
-          swaps++;
-          swappedInPass = true;
-          updateVariablesUI();
-          updateCellsVisual(leftIdx, rightIdx, "SWAPPING");
-          positionBubbleOverPair(leftIdx, rightIdx, "SWAPPING");
-          highlightCodeLine("line-swap", "active-swap");
-
-          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold flex items-center gap-2";
-          comparisonText.textContent = `ΝΑΙ (${leftVal} ${isAsc ? ">" : "<"} ${rightVal}) → Αντιμετάθεση θέσεων [${leftIdx}] ⇄ [${rightIdx}]!`;
-        } else {
-          // NO SWAP
-          updateCellsVisual(leftIdx, rightIdx, "NONE");
-          positionBubbleOverPair(leftIdx, rightIdx, "OK");
-          highlightCodeLine("line-endif", "active-line");
-
-          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
-          comparisonText.textContent = `ΟΧΙ (${leftVal} ${isAsc ? "≤" : "≥"} ${rightVal}) → Καμία αντιμετάθεση.`;
-        }
-
-        // Initialize next outer pass
-        minVal = arrayData[outerI - 1];
-        minIdx = outerI;
-        innerJ = outerI + 1;
-        selSubPhase = "SCAN";
-        phase = "STEP_DECIDED";
-        updateVariablesUI();
-
-        setTimeout(() => {
-          if (sortMode === "SELECTION" && phase !== "FINISHED") {
-            position3DSphereAtRow(minIdx, "MIN_HOLD");
+          if (canSwap) {
+            [arrayData[leftIdx - 1], arrayData[rightIdx - 1]] = [rightVal, leftVal];
+            swaps++;
           }
-        }, 320);
-
-        resultTitle.textContent = `Κλείδωσε η θέση [${sortedUpTo}] → Επόμενο βήμα i = ${outerI}`;
-        resultDesc.textContent = `Η 3D σφαίρα κρατά το νέο αρχικό min = Πίνακας[${outerI}] (${minVal}). Έλεγχος από [${innerJ}] έως [10].`;
-        return;
-      }
-
-      // Step A: Highlight candidate Πίνακας[j] and compare with 3D sphere min
-      if (phase === "INIT" || phase === "STEP_DECIDED") {
-        const candVal = arrayData[innerJ - 1];
-        comparisons++;
-        updateVariablesUI();
-        updateCellsVisual(innerJ, -1, "COMPARING");
-        position3DSphereAtRow(minIdx, "MIN_HOLD");
-        highlightCodeLine("line-if", "active-line");
-
-        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
-        comparisonText.textContent = `Σύγκριση: Πίνακας[${innerJ}] (${candVal}) < 3D Σφαίρα min (${minVal});`;
-
-        phase = "COMPARING";
-        return;
-      }
-
-      // Step B: Decide if new minimum found -> move 3D sphere to new minIdx!
-      if (phase === "COMPARING") {
-        const candVal = arrayData[innerJ - 1];
-
-        if (candVal < minVal) {
-          minVal = candVal;
-          minIdx = innerJ;
+          if (setsFlag) {
+            swappedInPass = true;
+          }
           updateVariablesUI();
-          updateCellsVisual(innerJ, -1, "NONE");
-          position3DSphereAtRow(minIdx, "NEW_MIN");
-          highlightCodeLine("line-new-min", "active-swap");
-
-          comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
-          comparisonText.textContent = `ΝΑΙ (${candVal} < προηγ. min) → Η 3D σφαίρα μετακινείται στο νέο min = ${minVal} [${minIdx}]!`;
-        } else {
-          updateCellsVisual(-1, -1, "NONE");
-          position3DSphereAtRow(minIdx, "MIN_HOLD");
-          highlightCodeLine("line-endif", "active-line");
-
-          comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2";
-          comparisonText.textContent = `ΟΧΙ (${candVal} ≥ ${minVal}) → Η 3D σφαίρα παραμένει στο min = ${minVal} [${minIdx}].`;
-        }
-
-        innerJ++;
-        if (innerJ <= ARRAY_SIZE) {
-          phase = "STEP_DECIDED";
-          updateVariablesUI();
-        } else {
-          // Inner loop finished -> next step will swap Πίνακας[outerI] with Πίνακας[minIdx]
-          selSubPhase = "SWAP_END";
-          phase = "STEP_DECIDED";
-          highlightCodeLine("line-endinner", "active-line");
-          resultTitle.textContent = `Τέλος σάρωσης j (1..10) για i = ${outerI}`;
-          resultDesc.textContent = `Βρέθηκε το μικρότερο στοιχείο min = ${minVal} στη θέση [${minIdx}]. Στο επόμενο βήμα θα αντιμετατεθεί με το Πίνακας[${outerI}].`;
-        }
-      }
-    }
-
-    function executeSingleStep() {
-      if (phase === "FINISHED") return;
-
-      if (sortMode === "SELECTION") {
-        executeSelectionStep();
-        return;
-      }
-
-      const isFast = sortMode === "FAST";
-
-      // Step A: Compare adjacent elements arrayData[j-1] and arrayData[j]
-      if (phase === "INIT" || phase === "STEP_DECIDED") {
-        if (outerI > ARRAY_SIZE) {
-          finishSorting(false);
-          return;
-        }
-
-        const leftIdx = innerJ - 1;
-        const rightIdx = innerJ;
-        const leftVal = arrayData[leftIdx - 1];
-        const rightVal = arrayData[rightIdx - 1];
-
-        comparisons++;
-        updateVariablesUI();
-        updateCellsVisual(leftIdx, rightIdx, "COMPARING");
-        positionBubbleOverPair(leftIdx, rightIdx, "COMPARING");
-        highlightCodeLine("line-if", "active-line");
-
-        comparisonBanner.className = "border border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
-        comparisonText.textContent = `Σύγκριση: Πίνακας[${leftIdx}] (${leftVal}) > Πίνακας[${rightIdx}] (${rightVal});`;
-
-        phase = "COMPARING";
-        return;
-      }
-
-      // Step B: Perform swap (if needed) and advance innerJ (or next outerI pass)
-      if (phase === "COMPARING") {
-        const leftIdx = innerJ - 1;
-        const rightIdx = innerJ;
-        const leftVal = arrayData[leftIdx - 1];
-        const rightVal = arrayData[rightIdx - 1];
-
-        if (leftVal > rightVal) {
-          // SWAP!
-          [arrayData[leftIdx - 1], arrayData[rightIdx - 1]] = [rightVal, leftVal];
-          swaps++;
-          swappedInPass = true;
-          updateVariablesUI();
-          updateCellsVisual(leftIdx, rightIdx, "SWAPPING");
-          positionBubbleOverPair(leftIdx, rightIdx, "SWAPPING");
+          updateCellsVisual(leftIdx, rightIdx, canSwap ? "SWAPPING" : "NONE");
+          positionBubbleOverPair(leftIdx, rightIdx, canSwap ? "SWAPPING" : "OK");
           highlightCodeLine("line-swap", "active-swap");
 
           comparisonBanner.className = "border border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 px-4 py-2 rounded-xl text-sm sm:text-base font-extrabold flex items-center gap-2";
-          comparisonText.textContent = `ΝΑΙ (${leftVal} > ${rightVal}) → Αντιμετάθεση θέσεων [${leftIdx}] ⇄ [${rightIdx}]!`;
+          comparisonText.textContent = canSwap
+            ? `ΝΑΙ (${leftVal} ${opChar} ${rightVal}) → Αντιμετάθεση θέσεων [${leftIdx}] ⇄ [${rightIdx}]!`
+            : `ΝΑΙ (${leftVal} ${opChar} ${rightVal}) → Δεν υπάρχει εντολή αντιμετάθεσης στον κώδικα.`;
         } else {
-          // NO SWAP
           updateCellsVisual(leftIdx, rightIdx, "NONE");
           positionBubbleOverPair(leftIdx, rightIdx, "OK");
           highlightCodeLine("line-endif", "active-line");
 
           comparisonBanner.className = "border border-sky-400 bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 px-4 py-2 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2";
-          comparisonText.textContent = `ΟΧΙ (${leftVal} ≤ ${rightVal}) → Καμία αντιμετάθεση.`;
+          comparisonText.textContent = `ΟΧΙ (${leftVal} δεν ικανοποιεί ${opChar} ${rightVal}) → Καμία αντιμετάθεση.`;
         }
 
-        // Advance inner loop j down to outerI
-        innerJ--;
-        if (innerJ >= outerI) {
+        // Advance inner loop j according to jStep
+        innerJ += jStep;
+        const innerContinues = jStep < 0
+          ? (innerJ >= jEnd && innerJ >= 2)
+          : (innerJ <= jEnd && innerJ <= ARRAY_SIZE);
+
+        if (innerContinues) {
           phase = "STEP_DECIDED";
           updateVariablesUI();
         } else {
-          // End of current pass outerI: element at (outerI - 1) is now in its final sorted position!
-          sortedUpTo = outerI - 1;
+          // End of current pass outerI
+          if (!customConfig.active || jStep < 0) {
+            sortedUpTo = Math.max(sortedUpTo, outerI - 1);
+          }
 
           // Check Early Exit for Fast Bubble Sort
           if (isFast && !swappedInPass) {
@@ -1111,46 +1136,53 @@
           }
 
           outerI++;
-          if (outerI > ARRAY_SIZE) {
-            sortedUpTo = ARRAY_SIZE;
+          if (outerI > iEnd) {
+            if (!customConfig.active || iEnd >= ARRAY_SIZE) {
+              sortedUpTo = ARRAY_SIZE;
+            }
             finishSorting(false);
             return;
           }
 
           // Prepare next pass
-          innerJ = ARRAY_SIZE;
+          innerJ = customConfig.active ? evalLoopExpr(customConfig.jStartExpr, outerI) : ARRAY_SIZE;
+          if (innerJ < 2) innerJ = 2;
           swappedInPass = false;
           phase = "STEP_DECIDED";
           updateVariablesUI();
           updateCellsVisual(-1, -1, "NONE");
 
-          resultTitle.textContent = `Ολοκλήρωση σάρωσης ${outerI - 2} → Έναρξη σάρωσης ${outerI - 1} (i = ${outerI})`;
-          resultDesc.textContent = `Το στοιχείο στη θέση [${sortedUpTo}] κλείδωσε οριστικά στην κορυφή (πράσινο). Η φυσαλίδα επιστρέφει στη βάση [9]-[10].`;
+          resultTitle.textContent = `Ολοκλήρωση σάρωσης → Επόμενη σάρωση (i = ${outerI})`;
+          resultDesc.textContent = `Η φυσαλίδα μετακινείται στην αρχή της νέας σάρωσης ([${innerJ - 1}]-[${innerJ}]).`;
         }
       }
     }
 
     function finishSorting(earlyStopped) {
       phase = "FINISHED";
-      sortedUpTo = ARRAY_SIZE;
+      if (!customConfig.active) {
+        sortedUpTo = ARRAY_SIZE;
+      }
       updateCellsVisual(-1, -1, "NONE");
       bubbleLens.classList.add("opacity-0");
       compareSphere.classList.add("opacity-0");
       highlightCodeLine("line-endouter", "active-done");
 
       const isSelection = sortMode === "SELECTION";
-      const passesExecuted = earlyStopped ? (outerI - 1) : 9;
-      const savedPasses = 9 - passesExecuted;
+      const passesExecuted = earlyStopped
+        ? Math.max(1, outerI - (customConfig.active ? customConfig.iStart : 2) + 1)
+        : (customConfig.active ? Math.max(1, customConfig.iEnd - customConfig.iStart + 1) : 9);
+      const savedPasses = Math.max(0, 9 - passesExecuted);
 
       comparisonBanner.className = "border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2";
       comparisonText.textContent = earlyStopped
         ? `⚡ Πρόωρος τερματισμός στη σάρωση ${passesExecuted}! Ο πίνακας ταξινομήθηκε.`
-        : `✔ Ο πίνακας ταξινομήθηκε πλήρως σε ${passesExecuted} ${isSelection ? "βήματα επιλογής" : "σαρώσεις"}!`;
+        : `✔ Ολοκλήρωση εκτέλεσης σε ${passesExecuted} ${isSelection ? "βήματα επιλογής" : "σαρώσεις"}!`;
 
       resultBox.className = "border-l-4 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 rounded-xl px-3 py-2 text-xs leading-relaxed";
       if (isSelection) {
         resultTitle.textContent = `Ταξινόμηση με Επιλογή: Ολοκλήρωση (${comparisons} συγκρίσεις, ${swaps} αντιμεταθέσεις)`;
-        resultDesc.textContent = `Η Ταξινόμηση με Επιλογή εκτελεί πάντα 45 συγκρίσεις (9+8+...+1) και το πολύ 9 αντιμεταθέσεις (μία στο τέλος κάθε εξωτερικής επανάληψης).`;
+        resultDesc.textContent = `Η Ταξινόμηση με Επιλογή εκτέλεσε ${comparisons} συγκρίσεις και ${swaps} αντιμεταθέσεις.`;
       } else {
         resultTitle.textContent = earlyStopped
           ? `Γρήγορη Φυσαλίδα: Ολοκλήρωση σε ${passesExecuted} από 9 σαρώσεις!`
@@ -1236,6 +1268,19 @@
     function setSortMode(newMode) {
       if (sortMode === newMode) return;
       sortMode = newMode;
+      customCodeText = null;
+      customConfig.active = false;
+      isEditingCode = false;
+      if (typeof codeEditorPanel !== "undefined") {
+        codeEditorPanel.classList.add("hidden");
+        if (!pseudocodeHiddenHint.classList.contains("hidden")) {
+          pseudocodeContainer.classList.add("hidden");
+        } else {
+          pseudocodeContainer.classList.remove("hidden");
+        }
+        editToggleIcon.textContent = "✏️";
+        editToggleLabel.textContent = "Επεξεργασία";
+      }
 
       const tabs = [
         { el: tabClassic, mode: "CLASSIC" },
@@ -1264,6 +1309,8 @@
     // Ascending / Descending Order Toggle
     btnOrder.addEventListener("click", () => {
       sortOrder = sortOrder === "ASC" ? "DESC" : "ASC";
+      customCodeText = null;
+      customConfig.active = false;
       const isAsc = sortOrder === "ASC";
       orderIcon.textContent = isAsc ? "⬆" : "⬇";
       orderLabel.textContent = isAsc ? "Αύξουσα (Μικρό→Μεγάλο)" : "Φθίνουσα (Μεγάλο→Μικρό)";
@@ -1288,12 +1335,182 @@
     const codeToggleLabel = document.getElementById("code-toggle-label");
     const pseudocodeHiddenHint = document.getElementById("pseudocode-hidden-hint");
 
+    // Live Code Editor DOM References
+    const btnEditCode = document.getElementById("btn-edit-code");
+    const editToggleIcon = document.getElementById("edit-toggle-icon");
+    const editToggleLabel = document.getElementById("edit-toggle-label");
+    const codeEditorPanel = document.getElementById("code-editor-panel");
+    const codeTextarea = document.getElementById("code-textarea");
+    const codeEditorStatus = document.getElementById("code-editor-status");
+    const btnApplyCode = document.getElementById("btn-apply-code");
+    const btnRestoreCode = document.getElementById("btn-restore-code");
+
+    function getDefaultCodeText() {
+      const isAsc = sortOrder === "ASC";
+      const bubbleOp = isAsc ? ">" : "<";
+      const selOp = isAsc ? "<" : ">";
+      const extName = isAsc ? "min" : "max";
+      const extPosName = isAsc ? "θέση_min" : "θέση_max";
+
+      if (sortMode === "CLASSIC") {
+        return `ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10
+   ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ ΒΗΜΑ -1
+      ΑΝ Πίνακας[j - 1] ${bubbleOp} Πίνακας[j] ΤΟΤΕ
+         αντιμετάθεσε Πίνακας[j - 1], Πίνακας[j]
+      ΤΕΛΟΣ_ΑΝ
+   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`;
+      } else if (sortMode === "FAST") {
+        return `i <- 2  |  αντιμετάθεση <- ΑΛΗΘΗΣ
+ΟΣΟ i <= 10 ΚΑΙ αντιμετάθεση = ΑΛΗΘΗΣ ΕΠΑΝΑΛΑΒΕ
+   αντιμετάθεση <- ΨΕΥΔΗΣ
+   ΓΙΑ j ΑΠΟ 10 ΜΕΧΡΙ i ΜΕ ΒΗΜΑ -1
+      ΑΝ Πίνακας[j - 1] ${bubbleOp} Πίνακας[j] ΤΟΤΕ
+         αντιμετάθεσε Πίνακας[j - 1], Πίνακας[j]  |  αντιμετάθεση <- ΑΛΗΘΗΣ
+      ΤΕΛΟΣ_ΑΝ
+   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+   i <- i + 1
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`;
+      } else {
+        return `ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 9
+   ${extName} <- Πίνακας[i]  |  ${extPosName} <- i
+   ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 10
+      ΑΝ Πίνακας[j] ${selOp} ${extName} ΤΟΤΕ
+         ${extName} <- Πίνακας[j]  |  ${extPosName} <- j
+      ΤΕΛΟΣ_ΑΝ
+   ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+   αντιμετάθεσε Πίνακας[i], Πίνακας[${extPosName}]
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ`;
+      }
+    }
+
+    function parseAndApplyCustomCode() {
+      const text = codeTextarea.value;
+      const activeLines = text
+        .split("\n")
+        .filter(l => !/^\s*(!|\/\/)/.test(l))
+        .join("\n");
+
+      // Preserve the exact text the user typed!
+      customCodeText = text;
+      customConfig.active = true;
+
+      // 1. Detect comparison operator in the ΑΝ statement
+      const ifMatch = activeLines.match(/ΑΝ\s+[^\n]*?(>=|<=|<>|>|<|=)\s*[^\n]*?ΤΟΤΕ/i);
+      if (ifMatch) {
+        const op = ifMatch[1];
+        customConfig.operator = op;
+        if (sortMode === "SELECTION") {
+          sortOrder = (op === "<" || op === "<=") ? "ASC" : "DESC";
+        } else {
+          sortOrder = (op === ">" || op === ">=") ? "ASC" : "DESC";
+        }
+        const isAsc = sortOrder === "ASC";
+        orderIcon.textContent = isAsc ? "⬆" : "⬇";
+        orderLabel.textContent = isAsc ? "Αύξουσα (Μικρό→Μεγάλο)" : "Φθίνουσα (Μεγάλο→Μικρό)";
+      } else {
+        customConfig.operator = sortMode === "SELECTION"
+          ? (sortOrder === "ASC" ? "<" : ">")
+          : (sortOrder === "ASC" ? ">" : "<");
+      }
+
+      // 2. Detect outer loop bounds (ΓΙΑ i ΑΠΟ x ΜΕΧΡΙ y  OR  i <- x / ΟΣΟ i <= y)
+      const iLoopMatch = activeLines.match(/ΓΙΑ\s+i\s+ΑΠΟ\s+(\d+)\s+ΜΕΧΡΙ\s+(\d+)/i);
+      if (iLoopMatch) {
+        customConfig.iStart = Math.max(1, Math.min(ARRAY_SIZE, Number(iLoopMatch[1])));
+        customConfig.iEnd = Math.max(1, Math.min(ARRAY_SIZE, Number(iLoopMatch[2])));
+      } else {
+        const iInitMatch = activeLines.match(/\bi\s*<-\s*(\d+)/i);
+        const iWhileMatch = activeLines.match(/ΟΣΟ[^\n]*?\bi\s*<=\s*(\d+)/i);
+        customConfig.iStart = iInitMatch
+          ? Math.max(1, Math.min(ARRAY_SIZE, Number(iInitMatch[1])))
+          : (sortMode === "SELECTION" ? 1 : 2);
+        customConfig.iEnd = iWhileMatch
+          ? Math.max(1, Math.min(ARRAY_SIZE, Number(iWhileMatch[1])))
+          : (sortMode === "SELECTION" ? 9 : ARRAY_SIZE);
+      }
+
+      // 3. Detect inner loop bounds & step (ΓΙΑ j ΑΠΟ A ΜΕΧΡΙ B [ΜΕ ΒΗΜΑ S])
+      const jLoopMatch = activeLines.match(/ΓΙΑ\s+j\s+ΑΠΟ\s+([^\n]+?)\s+ΜΕΧΡΙ\s+([^\n]+?)(?:\s+ΜΕ\s+ΒΗΜΑ\s+(-?\d+))?(?:\s*$|\n)/im);
+      if (jLoopMatch) {
+        customConfig.jStartExpr = jLoopMatch[1].trim();
+        customConfig.jEndExpr = jLoopMatch[2].trim();
+        if (jLoopMatch[3] !== undefined) {
+          const stepVal = Number(jLoopMatch[3]);
+          customConfig.jStep = stepVal === 0 ? 1 : stepVal;
+        } else {
+          const sampleStart = evalLoopExpr(customConfig.jStartExpr, customConfig.iStart);
+          const sampleEnd = evalLoopExpr(customConfig.jEndExpr, customConfig.iStart);
+          customConfig.jStep = sampleStart > sampleEnd ? -1 : 1;
+        }
+      } else {
+        customConfig.jStartExpr = sortMode === "SELECTION" ? "i + 1" : "10";
+        customConfig.jEndExpr = sortMode === "SELECTION" ? "10" : "i";
+        customConfig.jStep = sortMode === "SELECTION" ? 1 : -1;
+      }
+
+      // 4. Detect whether swap and flag-setting commands exist (not deleted or commented out)
+      customConfig.hasSwap = /αντιμετάθεσε/i.test(activeLines);
+      customConfig.setsFlagTrue = /αντιμετάθεση\s*<-\s*ΑΛΗΘΗΣ/i.test(activeLines);
+
+      // 5. Exit edit mode, render the user's exact edited code & restart animation
+      isEditingCode = false;
+      codeEditorPanel.classList.add("hidden");
+      pseudocodeContainer.classList.remove("hidden");
+      editToggleIcon.textContent = "✏️";
+      editToggleLabel.textContent = "Επεξεργασία";
+
+      renderPseudocode();
+      resetSortState();
+
+      codeEditorStatus.textContent = "Οι αλλαγές εφαρμόστηκαν!";
+      comparisonText.textContent = `✅ Εφαρμόστηκε ο δικός σου κώδικας (i: ${customConfig.iStart}→${customConfig.iEnd}, j: ${customConfig.jStartExpr}→${customConfig.jEndExpr}, βήμα ${customConfig.jStep}, έλεγχος «${customConfig.operator}»)!`;
+    }
+
     btnToggleCode.addEventListener("click", () => {
-      const isNowHidden = pseudocodeContainer.classList.toggle("hidden");
-      pseudocodeHiddenHint.classList.toggle("hidden", !isNowHidden);
+      const isNowHidden = pseudocodeContainer.classList.toggle("hidden") && !isEditingCode;
+      if (isNowHidden) {
+        pseudocodeHiddenHint.classList.remove("hidden");
+        btnEditCode.classList.add("hidden");
+        codeEditorPanel.classList.add("hidden");
+        isEditingCode = false;
+        editToggleIcon.textContent = "✏️";
+        editToggleLabel.textContent = "Επεξεργασία";
+      } else {
+        pseudocodeHiddenHint.classList.add("hidden");
+        btnEditCode.classList.remove("hidden");
+      }
       codeToggleIcon.textContent = isNowHidden ? "👁" : "🙈";
       codeToggleLabel.textContent = isNowHidden ? "Εμφάνιση Κώδικα" : "Απόκρυψη Κώδικα";
     });
+
+    btnEditCode.addEventListener("click", () => {
+      isEditingCode = !isEditingCode;
+      if (isEditingCode) {
+        codeTextarea.value = customCodeText !== null ? customCodeText : getDefaultCodeText();
+        pseudocodeContainer.classList.add("hidden");
+        codeEditorPanel.classList.remove("hidden");
+        editToggleIcon.textContent = "👁";
+        editToggleLabel.textContent = "Προβολή";
+        codeTextarea.focus();
+      } else {
+        codeEditorPanel.classList.add("hidden");
+        pseudocodeContainer.classList.remove("hidden");
+        editToggleIcon.textContent = "✏️";
+        editToggleLabel.textContent = "Επεξεργασία";
+      }
+    });
+
+    btnRestoreCode.addEventListener("click", () => {
+      customCodeText = null;
+      customConfig.active = false;
+      codeTextarea.value = getDefaultCodeText();
+      codeEditorStatus.textContent = "Επαναφέρθηκε ο αρχικός κώδικας.";
+      renderPseudocode();
+      resetSortState();
+    });
+
+    btnApplyCode.addEventListener("click", parseAndApplyCustomCode);
 
     // Interactive Metric Reveal Buttons (i, j, Συγκρίσεις, Αντιμεταθέσεις)
     [
